@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusFind — Campus Lost & Found Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        campus: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#172554',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-campus-700 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                        <i class="fa-solid fa-compass text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-bold text-xl tracking-tight text-slate-900">CampusFind</span>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-campus-700 border border-blue-200">
+                                MP35 Prototype
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 hidden sm:block">Central University Recovery Portal</p>
+                    </div>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-3">
+                    <button onclick="resetDemoData()" title="Reset sample items" class="text-xs text-slate-500 hover:text-slate-800 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors hidden md:inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset Demo</span>
+                    </button>
+                    <button onclick="openReportModal()" class="inline-flex items-center gap-2 bg-campus-600 hover:bg-campus-700 active:scale-[0.98] text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm shadow-blue-600/20 transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Report an Item</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Campus Branding & Quick Stats -->
+    <header class="bg-gradient-to-br from-campus-950 via-campus-900 to-indigo-950 text-white relative overflow-hidden">
+        <!-- Decorative Subtle Grid Pattern -->
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Left Copy -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-blue-200 text-xs font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Official Campus Lost & Found Network</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                        Lost something on campus? <br class="hidden sm:inline">
+                        <span class="text-blue-300">Let’s help you find it.</span>
+                    </h1>
+                    <p class="text-blue-100/85 text-base sm:text-lg max-w-2xl leading-relaxed">
+                        Browse real-time lost and found reports across libraries, lecture halls, labs, and cafeterias—or submit a report in seconds to alert fellow students and campus security.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button onclick="openReportModal('Lost')" class="inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-600 text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-rose-950/30 transition-all cursor-pointer">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Report Lost Item</span>
+                        </button>
+                        <button onclick="openReportModal('Found')" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-emerald-950/30 transition-all cursor-pointer">
+                            <i class="fa-solid fa-hand-holding-heart"></i>
+                            <span>Report Found Item</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Quick Stats Cards -->
+                <div class="lg:col-span-5">
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 bg-white/10 backdrop-blur-md border border-white/15 p-4 sm:p-6 rounded-2xl shadow-2xl">
+                        <!-- Total Items -->
+                        <div class="bg-white/10 rounded-xl p-3.5 sm:p-4 text-center border border-white/10">
+                            <div class="w-9 h-9 mx-auto mb-2 rounded-lg bg-blue-500/25 text-blue-200 flex items-center justify-center">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <div id="stat-total" class="font-display text-2xl sm:text-3xl font-extrabold text-white">0</div>
+                            <div class="text-xs text-blue-200 font-medium mt-0.5">Total Items</div>
+                        </div>
+
+                        <!-- Active Listings -->
+                        <div class="bg-white/10 rounded-xl p-3.5 sm:p-4 text-center border border-white/10">
+                            <div class="w-9 h-9 mx-auto mb-2 rounded-lg bg-amber-500/25 text-amber-200 flex items-center justify-center">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div id="stat-active" class="font-display text-2xl sm:text-3xl font-extrabold text-white">0</div>
+                            <div class="text-xs text-blue-200 font-medium mt-0.5">Active Listings</div>
+                        </div>
+
+                        <!-- Returned -->
+                        <div class="bg-white/10 rounded-xl p-3.5 sm:p-4 text-center border border-white/10">
+                            <div class="w-9 h-9 mx-auto mb-2 rounded-lg bg-emerald-500/25 text-emerald-200 flex items-center justify-center">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div id="stat-returned" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-300">24</div>
+                            <div class="text-xs text-blue-200 font-medium mt-0.5">Returned</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+        
+        <!-- Search & Filter Control Panel -->
+        <section aria-label="Search and Filters" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-8 -mt-12 relative z-20">
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+                
+                <!-- Live Search Input -->
+                <div class="relative flex-grow">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Search by item name, description, or campus location (e.g., Library, AirPods)..." 
+                        class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-campus-600 focus:border-transparent focus:bg-white transition-all"
+                    >
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Status Filter Tabs & Category Dropdown -->
+                <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                    <!-- Status Pills -->
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/80" role="tablist">
+                        <button onclick="setStatusFilter('All')" id="tab-All" class="status-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer bg-white text-slate-900 shadow-sm">
+                            All
+                        </button>
+                        <button onclick="setStatusFilter('Lost')" id="tab-Lost" class="status-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            Lost
+                        </button>
+                        <button onclick="setStatusFilter('Found')" id="tab-Found" class="status-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Found
+                        </button>
+                    </div>
+
+                    <!-- Category Dropdown -->
+                    <div class="relative min-w-[200px]">
+                        <select id="category-filter" onchange="renderItems()" class="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl pl-3.5 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white cursor-pointer transition-all">
+                            <option value="All">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="IDs & Cards">IDs & Cards</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Books & Stationery">Books & Stationery</option>
+                            <option value="Keys">Keys</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Results Summary Bar -->
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center text-xs text-slate-500 gap-2">
+                <span id="results-count">Showing 6 items</span>
+                <button id="reset-filters-btn" onclick="resetAllFilters()" class="hidden text-campus-600 hover:text-campus-800 font-semibold items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-filter-circle-xmark"></i>
+                    <span>Clear all filters</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Interactive Item Listings Grid -->
+        <section aria-label="Campus Lost and Found Listings">
+            <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards dynamically injected via JavaScript -->
+            </div>
+
+            <!-- Empty State (Hidden by default) -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto my-8 shadow-sm">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3 class="font-display text-lg font-bold text-slate-900 mb-1">No matching items found</h3>
+                <p class="text-sm text-slate-500 mb-6">
+                    We couldn't find any campus listings matching your current search or filter criteria.
+                </p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
+                        Reset Filters
+                    </button>
+                    <button onclick="openReportModal()" class="px-4 py-2 rounded-xl bg-campus-600 text-white text-sm font-semibold hover:bg-campus-700 transition-colors cursor-pointer">
+                        Report an Item
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-campus-600"></i>
+                <span><strong>CampusFind</strong> — Student Affairs & Campus Security Desk (Room 104, Admin Block)</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Emergency Security: Ext. 4400</span>
+                <span>•</span>
+                <button onclick="resetDemoData()" class="hover:text-campus-600 underline cursor-pointer">Restore Default Sample Data</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: ITEM DETAILS & CLAIM / CONTACT MODAL
+    ====================================================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeDetailModal()"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+            <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full max-w-xl border border-slate-200">
+                
+                <!-- Modal Header -->
+                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span id="modal-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
+                            Found
+                        </span>
+                        <span id="modal-item-id" class="text-xs font-mono text-slate-400">#CF-101</span>
+                    </div>
+                    <button onclick="closeDetailModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="px-6 py-5 space-y-5">
+                    <!-- Item Title & Category -->
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-semibold text-campus-600 mb-1">
+                            <i id="modal-category-icon" class="fa-solid fa-tag"></i>
+                            <span id="modal-category">Category</span>
+                        </div>
+                        <h3 id="modal-title" class="font-display text-2xl font-bold text-slate-900">Item Title</h3>
+                    </div>
+
+                    <!-- Metadata Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-sm">
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-location-dot text-rose-500 mt-1"></i>
+                            <div>
+                                <div class="text-xs text-slate-400 font-medium">Campus Location</div>
+                                <div id="modal-location" class="font-semibold text-slate-800">Central Library</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-regular fa-calendar text-campus-600 mt-1"></i>
+                            <div>
+                                <div class="text-xs text-slate-400 font-medium">Date Reported</div>
+                                <div id="modal-date" class="font-semibold text-slate-800">Dec 04, 2026</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2.5 sm:col-span-2 pt-2 border-t border-slate-200/70">
+                            <i class="fa-solid fa-fingerprint text-indigo-500 mt-1"></i>
+                            <div>
+                                <div class="text-xs text-slate-400 font-medium">Color / Identifying Mark</div>
+                                <div id="modal-mark" class="font-medium text-slate-700">Matte Navy Blue with sticker</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Description -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Description</h4>
+                        <p id="modal-description" class="text-sm text-slate-600 leading-relaxed bg-white">
+                            Detailed description goes here.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Claim / Contact Form -->
+                    <div id="claim-form-container" class="pt-4 border-t border-slate-200">
+                        <h4 id="claim-form-heading" class="font-display text-base font-bold text-slate-900 mb-1">
+                            Claim This Item / Contact Finder
+                        </h4>
+                        <p id="claim-form-subtext" class="text-xs text-slate-500 mb-4">
+                            Provide your university email and verification details to arrange handover.
+                        </p>
+
+                        <form id="claim-form" onsubmit="handleClaimSubmit(event)" class="space-y-3.5">
+                            <input type="hidden" id="claim-item-id">
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Your Full Name *</label>
+                                    <input type="text" id="claim-name" required placeholder="e.g., Aarav Sharma" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Campus Email / Phone *</label>
+                                    <input type="text" id="claim-contact" required placeholder="e.g., aarav@university.edu" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label id="claim-verification-label" class="block text-xs font-semibold text-slate-700 mb-1">
+                                    Verification Answer / Message *
+                                </label>
+                                <textarea id="claim-message" rows="2" required placeholder="Describe unique contents, wallpaper, serial number, or where/when you can meet..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white"></textarea>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-2.5 pt-2">
+                                <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
+                                    Cancel
+                                </button>
+                                <button type="submit" id="claim-submit-btn" class="px-5 py-2 rounded-xl bg-campus-600 hover:bg-campus-700 text-white text-sm font-semibold shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Submit Claim</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Instant Confirmation State (Hidden initially) -->
+                    <div id="claim-success-box" class="hidden pt-4 border-t border-slate-200">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div class="text-sm">
+                                <h5 class="font-bold text-emerald-900">Verification Request Sent!</h5>
+                                <p class="text-emerald-700 mt-0.5">
+                                    Your message has been logged and forwarded to <span id="reporter-contact-reveal" class="font-semibold underline">reporter@university.edu</span>. You can also reference ticket <span class="font-mono font-bold">#CLM-892</span> at the Student Security Desk.
+                                </p>
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    <button onclick="markItemAsReturned()" id="mark-returned-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                                        Simulate Handover Complete (Mark Returned)
+                                    </button>
+                                    <button onclick="closeDetailModal()" class="px-3 py-1.5 bg-white border border-emerald-300 text-emerald-800 text-xs font-semibold rounded-lg hover:bg-emerald-100/50 transition-colors cursor-pointer">
+                                        Close Window
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: REPORT LOST OR FOUND ITEM MODAL
+    ====================================================================== -->
+    <div id="report-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="report-modal-title" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeReportModal()"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+            <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full max-w-xl border border-slate-200">
+                
+                <!-- Header -->
+                <div class="px-6 py-4 bg-gradient-to-r from-campus-900 to-indigo-900 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+                            <i class="fa-solid fa-bullhorn"></i>
+                        </div>
+                        <div>
+                            <h3 id="report-modal-title" class="font-display font-bold text-lg leading-tight">Report a Campus Item</h3>
+                            <p class="text-xs text-blue-200">Post immediately to the live campus board</p>
+                        </div>
+                    </div>
+                    <button onclick="closeReportModal()" class="w-8 h-8 rounded-lg text-white/70 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Form -->
+                <form id="report-form" onsubmit="handleReportSubmit(event)" class="p-6 space-y-4">
+                    
+                    <!-- Status Radio Cards -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Report Type *</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="report-status" value="Lost" class="peer sr-only" checked>
+                                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50/70 transition-all flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-circle-exclamation"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-900">I Lost an Item</div>
+                                        <div class="text-xs text-slate-500">Looking for my item</div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="radio" name="report-status" value="Found" class="peer sr-only">
+                                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 transition-all flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-hand-holding-heart"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-900">I Found an Item</div>
+                                        <div class="text-xs text-slate-500">Returning to owner</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Item Title & Category -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="report-title" class="block text-xs font-semibold text-slate-700 mb-1">Item Name / Title *</label>
+                            <input type="text" id="report-title" required placeholder="e.g., Silver Dell Laptop Charger" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label for="report-category" class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                            <select id="report-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                                <option value="Electronics">Electronics</option>
+                                <option value="IDs & Cards">IDs & Cards</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Books & Stationery">Books & Stationery</option>
+                                <option value="Keys">Keys</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Campus Location & Date -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="report-location" class="block text-xs font-semibold text-slate-700 mb-1">Campus Location *</label>
+                            <input type="text" id="report-location" required placeholder="e.g., Central Library, 2nd Floor" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label for="report-date" class="block text-xs font-semibold text-slate-700 mb-1">Date Lost / Found *</label>
+                            <input type="date" id="report-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Color / Identifying Mark & Contact -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="report-mark" class="block text-xs font-semibold text-slate-700 mb-1">Color / Identifying Mark</label>
+                            <input type="text" id="report-mark" placeholder="e.g., Red keychain, scratch on corner" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label for="report-contact" class="block text-xs font-semibold text-slate-700 mb-1">Your Contact Email / Phone *</label>
+                            <input type="text" id="report-contact" required placeholder="e.g., student@university.edu" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="report-description" class="block text-xs font-semibold text-slate-700 mb-1">Detailed Description *</label>
+                        <textarea id="report-description" rows="3" required placeholder="Include brand, size, contents, or helpful context around where it was seen..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:bg-white"></textarea>
+                    </div>
+
+                    <!-- Submit Footer -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" onclick="closeReportModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-campus-600 hover:bg-campus-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Publish Listing</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. INITIAL FICTIONAL DATASET & STATE MANAGEMENT
+        // =========================================================================
+        const STORAGE_KEY = 'campusfind_mp35_items_v1';
+        const RETURNED_COUNT_KEY = 'campusfind_mp35_returned_v1';
+
+        const DEFAULT_ITEMS = [
+            {
+                id: 'CF-101',
+                status: 'Found',
+                title: 'Blue Hydro Flask (32 oz)',
+                category: 'Accessories',
+                location: 'Central Library — Quiet Study Zone (2nd Floor)',
+                date: '2026-12-04',
+                mark: 'Navy blue with a "Save the Planet" sticker and a small dent near the base',
+                description: 'Found left behind on Desk #14 near the window in the 2nd-floor reading hall around 11:30 AM. Currently kept safe at the main library circulation desk.',
+                contact: 'library.desk@university.edu'
+            },
+            {
+                id: 'CF-102',
+                status: 'Lost',
+                title: 'Apple MacBook Pro 67W USB-C Charger',
+                category: 'Electronics',
+                location: 'Academic Block A — Room 302',
+                date: '2026-12-03',
+                mark: 'White braided 2m USB-C cable with a blue velcro cable tie',
+                description: 'Left plugged into the wall outlet on the left row after the 2:00 PM Data Structures lecture. Urgently needed for project submissions.',
+                contact: 'rohan.mehta24@university.edu'
+            },
+            {
+                id: 'CF-103',
+                status: 'Found',
+                title: 'University Student ID Card',
+                category: 'IDs & Cards',
+                location: 'Main Campus Canteen — Near Juice Counter',
+                date: '2026-12-04',
+                mark: 'Lanyard with blue university strap; belongs to Dept. of Computer Engineering',
+                description: 'Picked up near the outdoor seating tables at the Main Canteen during lunch hour. Name partially masked for privacy—please verify roll number to claim.',
+                contact: 'canteen.admin@university.edu'
+            },
+            {
+                id: 'CF-104',
+                status: 'Lost',
+                title: 'Casio fx-991EX Scientific Calculator',
+                category: 'Books & Stationery',
+                location: 'Science Wing — Physics Lab 2',
+                date: '2026-12-02',
+                mark: 'Black slide-on cover with initials "S.K." scratched faintly on the back',
+                description: 'Misplaced after Tuesday afternoon optics lab session. Has a protective black hard case.',
+                contact: 'sharvari.khot@university.edu'
+            },
+            {
+                id: 'CF-105',
+                status: 'Found',
+                title: 'AirPods Pro (2nd Gen) Charging Case',
+                category: 'Electronics',
+                location: 'Indoor Sports Complex — Badminton Court 3',
+                date: '2026-12-03',
+                mark: 'Encased in a matte olive-green silicone sleeve with a black carabiner clip',
+                description: 'Found on the spectator bench beside Court 3 after evening practice. Left earbud is inside; please confirm device pairing name to claim.',
+                contact: 'sports.office@university.edu'
+            },
+            {
+                id: 'CF-106',
+                status: 'Lost',
+                title: 'Tan Bi-Fold Leather Wallet',
+                category: 'Accessories',
+                location: 'Main Gate Security Plaza & Bus Stop',
+                date: '2026-12-01',
+                mark: 'Distressed tan leather with silver zipper coin pocket inside',
+                description: 'Slipped out of my backpack side pocket while boarding the 5:15 PM campus shuttle near the Main Gate. Contains metro card and library pass.',
+                contact: 'ananya.desai@university.edu'
+            }
+        ];
+
+        let items = [];
+        let returnedCount = 24;
+        let currentStatusFilter = 'All';
+        let activeModalItemId = null;
+
+        // Category Icon & Styling Map
+        const CATEGORY_CONFIG = {
+            'Electronics': { icon: 'fa-laptop', bg: 'bg-indigo-50', text: 'text-indigo-600' },
+            'IDs & Cards': { icon: 'fa-id-card', bg: 'bg-sky-50', text: 'text-sky-600' },
+            'Accessories': { icon: 'fa-bag-shopping', bg: 'bg-amber-50', text: 'text-amber-600' },
+            'Books & Stationery': { icon: 'fa-book-open', bg: 'bg-purple-50', text: 'text-purple-600' },
+            'Keys': { icon: 'fa-key', bg: 'bg-orange-50', text: 'text-orange-600' },
+            'Clothing': { icon: 'fa-shirt', bg: 'bg-teal-50', text: 'text-teal-600' },
+            'Other': { icon: 'fa-cube', bg: 'bg-slate-100', text: 'text-slate-600' }
+        };
+
+        // =========================================================================
+        // 2. INITIALIZATION & LOCALSTORAGE PERSISTENCE
+        // =========================================================================
+        function initApp() {
+            try {
+                const savedItems = localStorage.getItem(STORAGE_KEY);
+                const savedReturned = localStorage.getItem(RETURNED_COUNT_KEY);
+                
+                if (savedItems) {
+                    items = JSON.parse(savedItems);
+                } else {
+                    items = [...DEFAULT_ITEMS];
+                    saveItems();
+                }
+
+                if (savedReturned !== null) {
+                    returnedCount = parseInt(savedReturned, 10) || 24;
+                }
+            } catch (err) {
+                console.warn('LocalStorage unavailable, using in-memory session state.', err);
+                items = [...DEFAULT_ITEMS];
+            }
+
+            // Set default date in report form to today
+            const dateInput = document.getElementById('report-date');
+            if (dateInput) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+
+            // Attach live search listener
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', () => {
+                const clearBtn = document.getElementById('clear-search-btn');
+                if (searchInput.value.trim().length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+                renderItems();
+            });
+
+            updateStats();
+            renderItems();
+        }
+
+        function saveItems() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                localStorage.setItem(RETURNED_COUNT_KEY, returnedCount.toString());
+            } catch (err) {
+                console.warn('Could not persist to localStorage:', err);
+            }
+        }
+
+        function resetDemoData() {
+            items = [...DEFAULT_ITEMS];
+            returnedCount = 24;
+            saveItems();
+            resetAllFilters();
+            updateStats();
+            showToast('Demo listings restored to default sample data.', 'info');
+        }
+
+        // =========================================================================
+        // 3. STATS & FILTERING LOGIC
+        // =========================================================================
+        function updateStats() {
+            const activeCount = items.length;
+            const totalCount = activeCount + returnedCount;
+
+            document.getElementById('stat-total').textContent = totalCount;
+            document.getElementById('stat-active').textContent = activeCount;
+            document.getElementById('stat-returned').textContent = returnedCount;
+        }
+
+        function setStatusFilter(status) {
+            currentStatusFilter = status;
+
+            // Update tab styles
+            ['All', 'Lost', 'Found'].forEach(tab => {
+                const el = document.getElementById(`tab-${tab}`);
+                if (tab === status) {
+                    el.className = 'status-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5';
+                } else {
+                    el.className = 'status-tab flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1.5';
+                }
+            });
+
+            renderItems();
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('search-input');
+            searchInput.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderItems();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            document.getElementById('category-filter').value = 'All';
+            setStatusFilter('All');
+        }
+
+        function formatFriendlyDate(dateStr) {
+            if (!dateStr) return 'Recently';
+            try {
+                const [year, month, day] = dateStr.split('-').map(Number);
+                const dateObj = new Date(year, month - 1, day);
+                return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            } catch {
+                return dateStr;
+            }
+        }
+
+        // =========================================================================
+        // 4. RENDER ITEM CARDS GRID
+        // =========================================================================
+        function renderItems() {
+            const grid = document.getElementById('items-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultsCountEl = document.getElementById('results-count');
+            const resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const selectedCategory = document.getElementById('category-filter').value;
+
+            // Show/hide "Clear all filters" button
+            const isFiltered = query !== '' || currentStatusFilter !== 'All' || selectedCategory !== 'All';
+            if (isFiltered) {
+                resetFiltersBtn.classList.remove('hidden');
+                resetFiltersBtn.classList.add('inline-flex');
+            } else {
+                resetFiltersBtn.classList.add('hidden');
+                resetFiltersBtn.classList.remove('inline-flex');
+            }
+
+            // Filter items
+            const filtered = items.filter(item => {
+                const matchesStatus = currentStatusFilter === 'All' || item.status === currentStatusFilter;
+                const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
+                const matchesQuery = !query || 
+                    item.title.toLowerCase().includes(query) ||
+                    item.description.toLowerCase().includes(query) ||
+                    item.location.toLowerCase().includes(query) ||
+                    item.category.toLowerCase().includes(query);
+
+                return matchesStatus && matchesCategory && matchesQuery;
+            });
+
+            // Update count text
+            resultsCountEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'listing' : 'listings'}`;
+
+            // Handle empty state
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            // Build HTML for cards
+            grid.innerHTML = filtered.map(item => {
+                const isLost = item.status === 'Lost';
+                const statusBadgeClass = isLost 
+                    ? 'bg-rose-50 text-rose-700 border-rose-200' 
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                const statusDotClass = isLost ? 'bg-rose-500' : 'bg-emerald-500';
+                
+                const catStyle = CATEGORY_CONFIG[item.category] || CATEGORY_CONFIG['Other'];
+                const actionLabel = isLost ? 'I Found This / Details' : 'Claim Item / Details';
+
+                return `
+                <article class="group bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all duration-200 flex flex-col justify-between overflow-hidden">
+                    <div class="p-5 space-y-4">
+                        <!-- Top Row: Status Badge & Category Tag -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${statusBadgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${statusDotClass}"></span>
+                                ${escapeHTML(item.status)}
+                            </span>
+
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${catStyle.bg} ${catStyle.text}">
+                                <i class="fa-solid ${catStyle.icon}"></i>
+                                ${escapeHTML(item.category)}
+                            </span>
+                        </div>
+
+                        <!-- Title & Description -->
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-slate-900 group-hover:text-campus-700 transition-colors line-clamp-1">
+                                ${escapeHTML(item.title)}
+                            </h3>
+                            <p class="text-sm text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
+                                ${escapeHTML(item.description)}
+                            </p>
+                        </div>
+
+                        <!-- Location & Date Metadata -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs text-slate-500">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-location-dot text-rose-500 w-3.5 text-center shrink-0"></i>
+                                <span class="truncate font-medium text-slate-700">${escapeHTML(item.location)}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-regular fa-calendar text-campus-600 w-3.5 text-center shrink-0"></i>
+                                <span>${formatFriendlyDate(item.date)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Action -->
+                    <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-mono text-slate-400">${escapeHTML(item.id)}</span>
+                        <button 
+                            onclick="openDetailModal('${escapeHTML(item.id)}')" 
+                            class="inline-flex items-center gap-1.5 text-xs font-bold text-campus-700 hover:text-campus-900 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer"
+                        >
+                            <span>${actionLabel}</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. ITEM DETAILS & CLAIM MODAL LOGIC
+        // =========================================================================
+        function openDetailModal(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            activeModalItemId = itemId;
+            const isLost = item.status === 'Lost';
+            const catStyle = CATEGORY_CONFIG[item.category] || CATEGORY_CONFIG['Other'];
+
+            // Populate Modal Fields
+            const badge = document.getElementById('modal-status-badge');
+            badge.textContent = item.status;
+            badge.className = isLost 
+                ? 'px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-rose-100 text-rose-700 border border-rose-200'
+                : 'px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-100 text-emerald-700 border border-emerald-200';
+
+            document.getElementById('modal-item-id').textContent = `#${item.id}`;
+            document.getElementById('modal-category').textContent = item.category;
+            document.getElementById('modal-category-icon').className = `fa-solid ${catStyle.icon}`;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-location').textContent = item.location;
+            document.getElementById('modal-date').textContent = formatFriendlyDate(item.date);
+            document.getElementById('modal-mark').textContent = item.mark || 'No specific identifying mark noted';
+            document.getElementById('modal-description').textContent = item.description;
+            document.getElementById('reporter-contact-reveal').textContent = item.contact;
+
+            // Tailor form labels based on Lost vs Found
+            document.getElementById('claim-item-id').value = item.id;
+            document.getElementById('claim-form-heading').textContent = isLost 
+                ? 'Found This Item? Notify the Owner' 
+                : 'Claim This Item / Verify Ownership';
+            document.getElementById('claim-form-subtext').textContent = isLost
+                ? 'Send a quick message with where the owner can pick up their item.'
+                : 'Answer with identifying details (wallpaper, contents, serial number) to verify ownership.';
+            document.getElementById('claim-submit-btn').innerHTML = isLost
+                ? '<i class="fa-solid fa-paper-plane"></i><span>Send Found Alert</span>'
+                : '<i class="fa-solid fa-paper-plane"></i><span>Submit Claim</span>';
+
+            // Reset claim form visibility
+            document.getElementById('claim-form').reset();
+            document.getElementById('claim-form-container').classList.remove('hidden');
+            document.getElementById('claim-success-box').classList.add('hidden');
+
+            // Show modal
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            activeModalItemId = null;
+        }
+
+        function handleClaimSubmit(event) {
+            event.preventDefault();
+            document.getElementById('claim-form-container').classList.add('hidden');
+            document.getElementById('claim-success-box').classList.remove('hidden');
+            showToast('Verification message submitted successfully!', 'success');
+        }
+
+        function markItemAsReturned() {
+            if (!activeModalItemId) return;
+            const index = items.findIndex(i => i.id === activeModalItemId);
+            if (index !== -1) {
+                const removed = items.splice(index, 1)[0];
+                returnedCount += 1;
+                saveItems();
+                updateStats();
+                renderItems();
+                closeDetailModal();
+                showToast(`"${removed.title}" marked as returned!`, 'success');
+            }
+        }
+
+        // =========================================================================
+        // 6. REPORT NEW ITEM MODAL LOGIC
+        // =========================================================================
+        function openReportModal(defaultStatus = 'Lost') {
+            const form = document.getElementById('report-form');
+            form.reset();
+
+            // Set today's date
+            document.getElementById('report-date').value = new Date().toISOString().split('T')[0];
+
+            // Pre-select Lost or Found radio button
+            const radios = document.getElementsByName('report-status');
+            radios.forEach(r => {
+                r.checked = (r.value === defaultStatus);
+            });
+
+            document.getElementById('report-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function handleReportSubmit(event) {
+            event.preventDefault();
+
+            const status = document.querySelector('input[name="report-status"]:checked').value;
+            const title = document.getElementById('report-title').value.trim();
+            const category = document.getElementById('report-category').value;
+            const location = document.getElementById('report-location').value.trim();
+            const date = document.getElementById('report-date').value;
+            const mark = document.getElementById('report-mark').value.trim();
+            const contact = document.getElementById('report-contact').value.trim();
+            const description = document.getElementById('report-description').value.trim();
+
+            // Generate unique ID
+            const randomNum = Math.floor(107 + Math.random() * 890);
+            const newItem = {
+                id: `CF-${randomNum}`,
+                status,
+                title,
+                category,
+                location,
+                date,
+                mark: mark || 'Standard appearance (no extra mark specified)',
+                description,
+                contact
+            };
+
+            // Add to top of listings
+            items.unshift(newItem);
+            saveItems();
+            updateStats();
+            
+            // Reset filters so user sees their newly created post immediately
+            resetAllFilters();
+            closeReportModal();
+
+            showToast(`${status} item "${title}" published to CampusFind!`, 'success');
+        }
+
+        // =========================================================================
+        // 7. UTILITIES: TOAST NOTIFICATIONS & XSS SANITIZATION
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = type === 'success' 
+                ? 'bg-slate-900 text-white border-emerald-500' 
+                : 'bg-slate-900 text-white border-blue-500';
+            const icon = type === 'success' 
+                ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' 
+                : '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 ${colors} text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `${icon}<span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+
+            // Trigger entrance animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto dismiss after 3.5 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Keyboard Escape key support for modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closeReportModal();
+            }
+        });
+
+        // Boot application on load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
