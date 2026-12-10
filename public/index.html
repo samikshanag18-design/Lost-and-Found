@@ -13,6 +13,8 @@
   <style>
     body{background:#f7f8fc}.dot-grid{background-image:radial-gradient(#cfd5ea 1px,transparent 1px);background-size:18px 18px}.hide-scroll::-webkit-scrollbar{display:none}.modal{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
   </style>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/manifest.json" />
 </head>
 <body class="font-sans text-ink antialiased min-h-screen">
   <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -114,6 +116,15 @@ function formatDate(d){if(!d)return 'Recently';return new Date(d+'T00:00:00').to
 function escapeHtml(v){return String(v||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('[id$="-modal"],#detail-modal').forEach(x=>x.classList.add('hidden'))});
 window.addEventListener('DOMContentLoaded',init);
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(error => {
+        console.warn('CampusFinds service worker registration failed:', error);
+      });
+    });
+  }
 </script>
 </body>
 </html>
