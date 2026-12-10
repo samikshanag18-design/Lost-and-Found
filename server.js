@@ -291,17 +291,33 @@ app.patch('/api/claims/:id', authenticate, asyncRoute(async (req, res) => {
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
+app.get('/api/health/db', asyncRoute(async (req, res) => {
+  const result = await pool.query(
+    "SELECT NOW() AS now, current_database() AS database, current_user AS user_name"
+  );
+  res.json({ ok: true, ...result.rows[0] });
+}));
+
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API route not found' });
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.use((error, req, res, next) => {
-  console.error(error);
+  console.error('API error:', {
+    message: error.message,
+    code: error.code,
+    detail: error.detail,
+    constraint: error.constraint
+  });
   if (error.message && error.message.includes('NoPem')) {
     return res.status(401).json({ error: 'Google token verification failed' });
   }
-  res.status(500).json({ error: 'A server error occurred' });
+  res.status(500).json({
+    error: 'A server error occurred',
+    code: error.code || 'SERVER_ERROR',
+    detail: error.detail || error.message || 'Unknown server error'
+  });
 });
 
 app.listen(port, () => {
