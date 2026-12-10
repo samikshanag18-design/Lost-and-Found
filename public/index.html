@@ -30,10 +30,30 @@
       </div>
       <div class="flex items-center gap-2">
         <div id="live-pill" class="hidden sm:flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-full bg-mint text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="live-count">0 active</span></div>
-        <div id="auth-area"></div>
+        <div id="auth-area" class="hidden md:block"></div>
+        <button id="mobile-menu-button" onclick="toggleMobileMenu()" aria-label="Open navigation menu" aria-expanded="false" class="md:hidden w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 grid place-items-center">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
     </div>
   </nav>
+
+  <div id="mobile-menu-overlay" onclick="toggleMobileMenu(false)" class="fixed inset-0 z-[55] bg-slate-950/45 backdrop-blur-sm hidden md:hidden"></div>
+  <aside id="mobile-menu" class="fixed inset-y-0 right-0 z-[60] w-[min(88vw,320px)] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 md:hidden flex flex-col">
+    <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center"><i data-lucide="radar" class="w-5 h-5"></i></span>
+        <span class="font-display font-extrabold text-lg">CampusFinds</span>
+      </div>
+      <button onclick="toggleMobileMenu(false)" aria-label="Close navigation menu" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 grid place-items-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <nav class="p-3 space-y-1.5">
+      <button onclick="showView('explore'); toggleMobileMenu(false)" class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"><i data-lucide="layout-grid" class="w-5 h-5 text-brand"></i>Explore Board</button>
+      <button onclick="openReportModal(); toggleMobileMenu(false)" class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"><i data-lucide="circle-plus" class="w-5 h-5 text-[#ff7a66]"></i>Report Item</button>
+      <button onclick="requireAuth(showProfile); toggleMobileMenu(false)" class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"><i data-lucide="user-round" class="w-5 h-5 text-emerald-600"></i>My Profile</button>
+    </nav>
+    <div id="mobile-menu-user" class="mt-auto border-t border-slate-200 p-4"></div>
+  </aside>
 
   <main class="max-w-7xl mx-auto px-4 pb-16">
     <section id="explore-view">
@@ -88,8 +108,29 @@ async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{...aut
 async function init(){try{const c=await api('/api/config');googleClientId=c.googleClientId;if(googleClientId){await loadGoogle();}}catch(e){console.error(e)}renderAuth();await loadItems();if(user&&!user.is_profile_complete)openProfileModal(user)}
 async function loadGoogle(){if(!document.querySelector('#gis-script')){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.id='gis-script';s.src='https://accounts.google.com/gsi/client';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}if(window.google&&googleClientId)google.accounts.id.initialize({client_id:googleClientId,callback:handleGoogle});}
 async function handleGoogle(response){try{const data=await api('/api/auth/google',{method:'POST',body:JSON.stringify({credential:response.credential})});token=data.token;user=data.user;localStorage.setItem('unitrace_token',token);localStorage.setItem('unitrace_user',JSON.stringify(user));renderAuth();if(!user.is_profile_complete)openProfileModal(user);else toast('Signed in securely','success');await loadItems()}catch(e){toast(e.message,'error')}}
-function renderAuth(){const area=document.getElementById('auth-area');if(!token||!user){area.innerHTML=`<button id="google-signin" class="h-10 px-3 rounded-xl bg-ink text-white text-sm font-bold flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i><span class="hidden sm:inline">Sign in</span></button>`;document.getElementById('google-signin').onclick=()=>{if(window.google)google.accounts.id.prompt();else toast('Google Sign-In is unavailable','error')};setTimeout(()=>{if(window.google&&googleClientId){google.accounts.id.renderButton(document.getElementById('google-signin'),{theme:'filled_black',size:'medium',shape:'pill',text:'signin'});}},0)}else{area.innerHTML=`<div class="flex items-center gap-2"><img src="${escapeHtml(user.avatar_url||'')}" onerror="this.style.display='none'" class="w-9 h-9 rounded-full bg-slate-200"><div class="hidden lg:block"><div class="text-xs font-bold leading-tight">${escapeHtml(user.full_name||'Student')}</div><button onclick="logout()" class="text-[11px] text-slate-500 hover:text-rose-600">Logout</button></div></div>`}lucide.createIcons()}
-function logout(){token=null;user=null;localStorage.removeItem('unitrace_token');localStorage.removeItem('unitrace_user');renderAuth();showView('explore');toast('Logged out','success')}
+function renderAuth(){const area=document.getElementById('auth-area');if(!token||!user){area.innerHTML=`<button id="google-signin" class="h-10 px-3 rounded-xl bg-ink text-white text-sm font-bold flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i><span class="hidden sm:inline">Sign in</span></button>`;document.getElementById('google-signin').onclick=()=>{if(window.google)google.accounts.id.prompt();else toast('Google Sign-In is unavailable','error')};setTimeout(()=>{if(window.google&&googleClientId){google.accounts.id.renderButton(document.getElementById('google-signin'),{theme:'filled_black',size:'medium',shape:'pill',text:'signin'});}},0)}else{area.innerHTML=`<div class="flex items-center gap-2"><img src="${escapeHtml(user.avatar_url||'')}" onerror="this.style.display='none'" class="w-9 h-9 rounded-full bg-slate-200"><div class="hidden lg:block"><div class="text-xs font-bold leading-tight">${escapeHtml(user.full_name||'Student')}</div><button onclick="logout()" class="text-[11px] text-slate-500 hover:text-rose-600">Logout</button></div></div>`}updateMobileMenuUser();lucide.createIcons()}
+function toggleMobileMenu(open) {
+  const menu = document.getElementById('mobile-menu');
+  const overlay = document.getElementById('mobile-menu-overlay');
+  const button = document.getElementById('mobile-menu-button');
+  if (!menu || !overlay) return;
+  const shouldOpen = open === undefined ? menu.classList.contains('translate-x-full') : open;
+  menu.classList.toggle('translate-x-full', !shouldOpen);
+  overlay.classList.toggle('hidden', !shouldOpen);
+  document.body.classList.toggle('overflow-hidden', shouldOpen);
+  if (button) button.setAttribute('aria-expanded', String(shouldOpen));
+}
+function updateMobileMenuUser() {
+  const zone = document.getElementById('mobile-menu-user');
+  if (!zone) return;
+  if (!token || !user) {
+    zone.innerHTML = `<button onclick="toggleMobileMenu(false); if(window.google) google.accounts.id.prompt(); else toast('Google Sign-In is unavailable','error')" class="w-full h-12 rounded-xl bg-ink text-white font-bold flex items-center justify-center gap-2"><i data-lucide="log-in" class="w-5 h-5"></i>Sign in with Google</button>`;
+  } else {
+    zone.innerHTML = `<div class="flex items-center gap-3 mb-3 px-1"><img src="${escapeHtml(user.avatar_url || '')}" onerror="this.style.display='none'" class="w-11 h-11 rounded-full bg-slate-100"><div class="min-w-0"><p class="font-bold text-sm truncate">${escapeHtml(user.full_name || 'Student')}</p><p class="text-xs text-slate-500 truncate">${escapeHtml(user.email || '')}</p></div></div><button onclick="toggleMobileMenu(false); logout()" class="w-full h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-bold flex items-center justify-center gap-2"><i data-lucide="log-out" class="w-5 h-5"></i>Logout</button>`;
+  }
+  if (window.lucide) lucide.createIcons();
+}
+function logout(){toggleMobileMenu(false);token=null;user=null;localStorage.removeItem('unitrace_token');localStorage.removeItem('unitrace_user');renderAuth();showView('explore');toast('Logged out','success')}
 function requireAuth(action){if(!token||!user){toast('Please sign in with Google first','error');return}if(!user.is_profile_complete){openProfileModal(user);return}action()}
 function showView(view){document.getElementById('explore-view').classList.toggle('hidden',view!=='explore');document.getElementById('profile-view').classList.toggle('hidden',view!='profile');document.querySelectorAll('.nav-tab').forEach(x=>x.className='nav-tab px-4 py-2 rounded-lg text-sm font-semibold');document.getElementById('nav-'+view)?.classList.add('bg-white','shadow-sm','text-ink');if(view==='profile')requireAuth(showProfile);lucide.createIcons()}
 function openProfileModal(profile= user){if(profile){document.getElementById('profile-campus').value=profile.campus||'';document.getElementById('profile-dept').value=profile.dept||'';document.getElementById('profile-year').value=profile.year||'';document.getElementById('profile-phone').value=profile.phone||''}document.getElementById('profile-modal').classList.remove('hidden')}
@@ -114,7 +155,7 @@ function closeModal(id){document.getElementById(id).classList.add('hidden')}
 function toast(message,type='success'){const c=document.getElementById('toast-container'),t=document.createElement('div');t.className=`px-4 py-3 rounded-xl text-sm font-bold shadow-xl ${type==='error'?'bg-rose-600 text-white':'bg-ink text-white'} flex items-center gap-2`;t.innerHTML=`<i data-lucide="${type==='error'?'circle-alert':'circle-check'}" class="w-4 h-4"></i>${escapeHtml(message)}`;c.appendChild(t);lucide.createIcons();setTimeout(()=>t.remove(),3200)}
 function formatDate(d){if(!d)return 'Recently';return new Date(d+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
 function escapeHtml(v){return String(v||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]))}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('[id$="-modal"],#detail-modal').forEach(x=>x.classList.add('hidden'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('[id$="-modal"],#detail-modal').forEach(x=>x.classList.add('hidden'));toggleMobileMenu(false)}});
 window.addEventListener('DOMContentLoaded',init);
 </script>
 <script>
