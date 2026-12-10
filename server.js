@@ -321,5 +321,5 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(port, () => {
-  console.log(`UniTrace listening on port ${port}`);
+  console.log(`CampusFinds listening on port ${port}`);
 });

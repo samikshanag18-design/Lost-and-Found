@@ -1,5 +1,5 @@
 {
-  "name": "unitrace-campus-recovery",
+  "name": "campusfinds",
   "version": "1.0.0",
   "description": "Campus lost and found full-stack application",
   "main": "server.js",

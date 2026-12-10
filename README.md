@@ -1,4 +1,4 @@
-# UniTrace — Campus Recovery Hub
+# CampusFinds — Campus Lost & Found Hub
 
 A full-stack campus lost-and-found application built with Node.js, Express, PostgreSQL, Google Sign-In, and vanilla HTML/CSS/JavaScript.
 
