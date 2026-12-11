@@ -1,171 +1,987 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CampusFinds — Campus Lost &amp; Found Hub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['DM Sans','sans-serif'],display:['Manrope','sans-serif']},colors:{ink:'#182238',brand:'#5b62e6',mint:'#dff5e7'}}}}</script>
-  <style>
-    body{background:#f7f8fc}.dot-grid{background-image:radial-gradient(#cfd5ea 1px,transparent 1px);background-size:18px 18px}.hide-scroll::-webkit-scrollbar{display:none}.modal{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-  </style>
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="/manifest.json" />
-</head>
-<body class="font-sans text-ink antialiased min-h-screen">
-  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-      <button onclick="showView('explore')" class="flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center shadow-lg shadow-indigo-200"><i data-lucide="radar" class="w-5 h-5"></i></span>
-        <span class="font-display font-extrabold text-xl tracking-tight">CampusFinds</span>
-      </button>
-      <div class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-        <button id="nav-explore" onclick="showView('explore')" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold">Explore Board</button>
-        <button onclick="openReportModal()" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-ink">Report Item</button>
-        <button id="nav-profile" onclick="requireAuth(showProfile)" class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold">My Profile</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusFinds — Campus Lost &amp; Found Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["DM Sans", "sans-serif"],
+              display: ["Manrope", "sans-serif"],
+            },
+            colors: { ink: "#182238", brand: "#5b62e6", mint: "#dff5e7" },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background: #f7f8fc;
+      }
+      .dot-grid {
+        background-image: radial-gradient(#cfd5ea 1px, transparent 1px);
+        background-size: 18px 18px;
+      }
+      .hide-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .modal {
+        animation: pop 0.18s ease-out;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="manifest" href="/manifest.json" />
+  </head>
+  <body class="font-sans text-ink antialiased min-h-screen">
+    <nav
+      class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between"
+      >
+        <button onclick="showView('explore')" class="flex items-center gap-2.5">
+          <span
+            class="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center shadow-lg shadow-indigo-200"
+            ><i data-lucide="radar" class="w-5 h-5"></i
+          ></span>
+          <span class="font-display font-extrabold text-xl tracking-tight"
+            >CampusFinds</span
+          >
+        </button>
+        <div
+          class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl"
+        >
+          <button
+            id="nav-explore"
+            onclick="showView('explore')"
+            class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold"
+          >
+            Explore Board
+          </button>
+          <button
+            onclick="openReportModal()"
+            class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-ink"
+          >
+            Report Item
+          </button>
+          <button
+            id="nav-profile"
+            onclick="requireAuth(showProfile)"
+            class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold"
+          >
+            My Profile
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <div
+            id="live-pill"
+            class="hidden sm:flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-full bg-mint text-emerald-800"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span
+            ><span id="live-count">0 active</span>
+          </div>
+          <div id="auth-area" class="hidden md:block"></div>
+          <button
+            id="mobile-menu-button"
+            onclick="toggleMobileMenu()"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            class="md:hidden w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 grid place-items-center"
+          >
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <div id="live-pill" class="hidden sm:flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-full bg-mint text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="live-count">0 active</span></div>
-        <div id="auth-area" class="hidden md:block"></div>
-        <button id="mobile-menu-button" onclick="toggleMobileMenu()" aria-label="Open navigation menu" aria-expanded="false" class="md:hidden w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 grid place-items-center">
-          <i data-lucide="menu" class="w-5 h-5"></i>
+    </nav>
+
+    <div
+      id="mobile-menu-overlay"
+      onclick="toggleMobileMenu(false)"
+      class="fixed inset-0 z-[55] bg-slate-950/45 backdrop-blur-sm hidden md:hidden"
+    ></div>
+    <aside
+      id="mobile-menu"
+      class="fixed inset-y-0 right-0 z-[60] w-[min(88vw,320px)] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 md:hidden flex flex-col"
+    >
+      <div
+        class="h-16 px-4 border-b border-slate-200 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-2.5">
+          <span
+            class="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center"
+            ><i data-lucide="radar" class="w-5 h-5"></i
+          ></span>
+          <span class="font-display font-extrabold text-lg">CampusFinds</span>
+        </div>
+        <button
+          onclick="toggleMobileMenu(false)"
+          aria-label="Close navigation menu"
+          class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 grid place-items-center"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-    </div>
-  </nav>
+      <nav class="p-3 space-y-1.5">
+        <button
+          onclick="
+            showView('explore');
+            toggleMobileMenu(false);
+          "
+          class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"
+        >
+          <i data-lucide="layout-grid" class="w-5 h-5 text-brand"></i>Explore
+          Board
+        </button>
+        <button
+          onclick="
+            openReportModal();
+            toggleMobileMenu(false);
+          "
+          class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"
+        >
+          <i data-lucide="circle-plus" class="w-5 h-5 text-[#ff7a66]"></i>Report
+          Item
+        </button>
+        <button
+          onclick="
+            requireAuth(showProfile);
+            toggleMobileMenu(false);
+          "
+          class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"
+        >
+          <i data-lucide="user-round" class="w-5 h-5 text-emerald-600"></i>My
+          Profile
+        </button>
+      </nav>
+      <div
+        id="mobile-menu-user"
+        class="mt-auto border-t border-slate-200 p-4"
+      ></div>
+    </aside>
 
-  <div id="mobile-menu-overlay" onclick="toggleMobileMenu(false)" class="fixed inset-0 z-[55] bg-slate-950/45 backdrop-blur-sm hidden md:hidden"></div>
-  <aside id="mobile-menu" class="fixed inset-y-0 right-0 z-[60] w-[min(88vw,320px)] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 md:hidden flex flex-col">
-    <div class="h-16 px-4 border-b border-slate-200 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center"><i data-lucide="radar" class="w-5 h-5"></i></span>
-        <span class="font-display font-extrabold text-lg">CampusFinds</span>
-      </div>
-      <button onclick="toggleMobileMenu(false)" aria-label="Close navigation menu" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 grid place-items-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-    </div>
-    <nav class="p-3 space-y-1.5">
-      <button onclick="showView('explore'); toggleMobileMenu(false)" class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"><i data-lucide="layout-grid" class="w-5 h-5 text-brand"></i>Explore Board</button>
-      <button onclick="openReportModal(); toggleMobileMenu(false)" class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"><i data-lucide="circle-plus" class="w-5 h-5 text-[#ff7a66]"></i>Report Item</button>
-      <button onclick="requireAuth(showProfile); toggleMobileMenu(false)" class="w-full h-12 px-3 rounded-xl flex items-center gap-3 text-sm font-bold text-slate-700 hover:bg-slate-100"><i data-lucide="user-round" class="w-5 h-5 text-emerald-600"></i>My Profile</button>
-    </nav>
-    <div id="mobile-menu-user" class="mt-auto border-t border-slate-200 p-4"></div>
-  </aside>
-
-  <main class="max-w-7xl mx-auto px-4 pb-16">
-    <section id="explore-view">
-      <header class="relative mt-5 rounded-[28px] overflow-hidden bg-ink text-white">
-        <div class="dot-grid absolute inset-0 opacity-20"></div>
-        <div class="relative px-6 py-10 md:px-10 md:py-12 grid lg:grid-cols-[1fr_420px] gap-8 items-end">
-          <div>
-            <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-indigo-100"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Community recovery network</div>
-            <h1 class="mt-5 font-display text-4xl md:text-6xl font-extrabold leading-[1.03] max-w-3xl">Someone picked it up.<br><span class="text-[#aeb3ff]">Find your way back.</span></h1>
-            <p class="mt-4 text-slate-300 max-w-xl leading-relaxed">Browse verified campus reports, leave the right clues, and bring lost belongings home.</p>
-            <div class="mt-7 flex flex-wrap gap-3">
-              <button onclick="openReportModal('lost')" class="bg-[#ff7a66] hover:bg-[#ff6954] px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2"><i data-lucide="search-x" class="w-4 h-4"></i> Report Lost</button>
-              <button onclick="openReportModal('found')" class="bg-white text-ink hover:bg-slate-100 px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2"><i data-lucide="hand-heart" class="w-4 h-4"></i> Report Found</button>
+    <main class="max-w-7xl mx-auto px-4 pb-16">
+      <section id="explore-view">
+        <header
+          class="relative mt-5 rounded-[28px] overflow-hidden bg-ink text-white"
+        >
+          <div class="dot-grid absolute inset-0 opacity-20"></div>
+          <div
+            class="relative px-6 py-10 md:px-10 md:py-12 grid lg:grid-cols-[1fr_420px] gap-8 items-end"
+          >
+            <div>
+              <div
+                class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-indigo-100"
+              >
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Community
+                recovery network
+              </div>
+              <h1
+                class="mt-5 font-display text-4xl md:text-6xl font-extrabold leading-[1.03] max-w-3xl"
+              >
+                Someone picked it up.<br /><span class="text-[#aeb3ff]"
+                  >Find your way back.</span
+                >
+              </h1>
+              <p class="mt-4 text-slate-300 max-w-xl leading-relaxed">
+                Browse verified campus reports, leave the right clues, and bring
+                lost belongings home.
+              </p>
+              <div class="mt-7 flex flex-wrap gap-3">
+                <button
+                  onclick="openReportModal('lost')"
+                  class="bg-[#ff7a66] hover:bg-[#ff6954] px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2"
+                >
+                  <i data-lucide="search-x" class="w-4 h-4"></i> Report Lost
+                </button>
+                <button
+                  onclick="openReportModal('found')"
+                  class="bg-white text-ink hover:bg-slate-100 px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2"
+                >
+                  <i data-lucide="hand-heart" class="w-4 h-4"></i> Report Found
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 md:gap-3">
+              <div
+                class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur"
+              >
+                <i data-lucide="files" class="w-5 h-5 text-indigo-200"></i>
+                <div
+                  id="stat-total"
+                  class="mt-4 font-display text-3xl font-extrabold"
+                >
+                  0
+                </div>
+                <div class="mt-1 text-xs text-slate-300">Reports</div>
+              </div>
+              <div
+                class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur"
+              >
+                <i data-lucide="clock-3" class="w-5 h-5 text-amber-300"></i>
+                <div
+                  id="stat-active"
+                  class="mt-4 font-display text-3xl font-extrabold"
+                >
+                  0
+                </div>
+                <div class="mt-1 text-xs text-slate-300">Active</div>
+              </div>
+              <div
+                class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur"
+              >
+                <i
+                  data-lucide="circle-check-big"
+                  class="w-5 h-5 text-emerald-300"
+                ></i>
+                <div
+                  id="stat-returned"
+                  class="mt-4 font-display text-3xl font-extrabold"
+                >
+                  0
+                </div>
+                <div class="mt-1 text-xs text-slate-300">Returned</div>
+              </div>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2 md:gap-3">
-            <div class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur"><i data-lucide="files" class="w-5 h-5 text-indigo-200"></i><div id="stat-total" class="mt-4 font-display text-3xl font-extrabold">0</div><div class="mt-1 text-xs text-slate-300">Reports</div></div>
-            <div class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur"><i data-lucide="clock-3" class="w-5 h-5 text-amber-300"></i><div id="stat-active" class="mt-4 font-display text-3xl font-extrabold">0</div><div class="mt-1 text-xs text-slate-300">Active</div></div>
-            <div class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur"><i data-lucide="circle-check-big" class="w-5 h-5 text-emerald-300"></i><div id="stat-returned" class="mt-4 font-display text-3xl font-extrabold">0</div><div class="mt-1 text-xs text-slate-300">Returned</div></div>
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <section class="mt-7">
-        <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
-          <div class="flex flex-col xl:flex-row gap-3">
-            <div class="relative flex-1"><i data-lucide="search" class="absolute left-3.5 top-3 w-4.5 h-4.5 text-slate-400"></i><input id="search" oninput="loadItems()" placeholder="Search item, place, or keyword" class="w-full h-10 pl-10 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-brand/30"></div>
-            <div id="typeFilters" class="flex bg-slate-100 rounded-xl p-1"><button data-filter="All" class="filter-type bg-white shadow-sm text-ink" onclick="setFilter('type','All',this)">All</button><button data-filter="lost" onclick="setFilter('type','lost',this)">Lost</button><button data-filter="found" onclick="setFilter('type','found',this)">Found</button></div>
-            <select id="categoryFilter" onchange="loadItems()" class="h-10 rounded-xl border border-slate-200 px-3 text-sm bg-white min-w-[160px]"><option value="">All categories</option><option>Electronics</option><option>IDs &amp; Cards</option><option>Keys</option><option>Books &amp; Notes</option><option>Accessories</option><option>Bags &amp; Clothing</option><option>Other</option></select>
-            <select id="statusFilter" onchange="loadItems()" class="h-10 rounded-xl border border-slate-200 px-3 text-sm bg-white min-w-[130px]"><option value="">All statuses</option><option value="active">Active</option><option value="claimed">Claimed</option><option value="returned">Returned</option></select>
+        <section class="mt-7">
+          <div
+            class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm"
+          >
+            <div class="flex flex-col xl:flex-row gap-3">
+              <div class="relative flex-1">
+                <i
+                  data-lucide="search"
+                  class="absolute left-3.5 top-3 w-4.5 h-4.5 text-slate-400"
+                ></i
+                ><input
+                  id="search"
+                  oninput="loadItems()"
+                  placeholder="Search item, place, or keyword"
+                  class="w-full h-10 pl-10 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-brand/30"
+                />
+              </div>
+              <div id="typeFilters" class="flex bg-slate-100 rounded-xl p-1">
+                <button
+                  data-filter="All"
+                  class="filter-type bg-white shadow-sm text-ink"
+                  onclick="setFilter('type', 'All', this)"
+                >
+                  All</button
+                ><button
+                  data-filter="lost"
+                  onclick="setFilter('type', 'lost', this)"
+                >
+                  Lost</button
+                ><button
+                  data-filter="found"
+                  onclick="setFilter('type', 'found', this)"
+                >
+                  Found
+                </button>
+              </div>
+              <select
+                id="categoryFilter"
+                onchange="loadItems()"
+                class="h-10 rounded-xl border border-slate-200 px-3 text-sm bg-white min-w-[160px]"
+              >
+                <option value="">All categories</option>
+                <option>Electronics</option>
+                <option>IDs &amp; Cards</option>
+                <option>Keys</option>
+                <option>Books &amp; Notes</option>
+                <option>Accessories</option>
+                <option>Bags &amp; Clothing</option>
+                <option>Other</option>
+              </select>
+              <select
+                id="statusFilter"
+                onchange="loadItems()"
+                class="h-10 rounded-xl border border-slate-200 px-3 text-sm bg-white min-w-[130px]"
+              >
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="claimed">Claimed</option>
+                <option value="returned">Returned</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <div class="flex justify-between items-center mt-5 mb-3"><h2 class="font-display font-extrabold text-xl">Campus board</h2><span id="result-count" class="text-sm text-slate-500"></span></div>
-        <div id="items-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          <div class="flex justify-between items-center mt-5 mb-3">
+            <h2 class="font-display font-extrabold text-xl">Campus board</h2>
+            <span id="result-count" class="text-sm text-slate-500"></span>
+          </div>
+          <div
+            id="items-grid"
+            class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"
+          ></div>
+        </section>
       </section>
-    </section>
 
-    <section id="profile-view" class="hidden pt-6"></section>
-  </main>
+      <section id="profile-view" class="hidden pt-6"></section>
+    </main>
 
-  <div id="profile-modal" class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-sm p-4 overflow-y-auto"><div class="modal max-w-lg mx-auto mt-[8vh] bg-white rounded-3xl shadow-2xl overflow-hidden"><div class="p-6 border-b border-slate-100"><span class="text-xs font-bold uppercase tracking-widest text-brand">One-time setup</span><h2 class="mt-1 font-display text-2xl font-extrabold">Complete your student profile</h2><p class="text-sm text-slate-500 mt-2">This keeps campus handovers clear and accountable.</p></div><form id="profile-form" class="p-6 grid sm:grid-cols-2 gap-4" onsubmit="submitProfile(event)"><label class="sm:col-span-2 text-sm font-semibold">Campus<input id="profile-campus" required placeholder="Central University" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"></label><label class="text-sm font-semibold">Department<select id="profile-dept" required class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"><option value="">Select department</option><option>Computer Engineering</option><option>IT</option><option>Mechanical</option><option>Electronics</option><option>Civil</option><option>Science</option><option>Management</option><option>Other</option></select></label><label class="text-sm font-semibold">Academic year<select id="profile-year" required class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"><option value="">Select year</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>Final Year</option><option>Postgrad</option></select></label><label class="sm:col-span-2 text-sm font-semibold">Phone number<input id="profile-phone" required type="tel" placeholder="+91 98765 43210" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"></label><button class="sm:col-span-2 h-12 rounded-xl bg-brand text-white font-bold">Save & continue</button></form></div></div>
+    <div
+      id="profile-modal"
+      class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-sm p-4 overflow-y-auto"
+    >
+      <div
+        class="modal max-w-lg mx-auto mt-[8vh] bg-white rounded-3xl shadow-2xl overflow-hidden"
+      >
+        <div class="p-6 border-b border-slate-100">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand"
+            >One-time setup</span
+          >
+          <h2 class="mt-1 font-display text-2xl font-extrabold">
+            Complete your student profile
+          </h2>
+          <p class="text-sm text-slate-500 mt-2">
+            This keeps campus handovers clear and accountable.
+          </p>
+        </div>
+        <form
+          id="profile-form"
+          class="p-6 grid sm:grid-cols-2 gap-4"
+          onsubmit="submitProfile(event)"
+        >
+          <label class="sm:col-span-2 text-sm font-semibold"
+            >Campus<input
+              id="profile-campus"
+              required
+              placeholder="Central University"
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200" /></label
+          ><label class="text-sm font-semibold"
+            >Department<select
+              id="profile-dept"
+              required
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"
+            >
+              <option value="">Select department</option>
+              <option>School of Business (BBA)</option>
+              <option>School of Business (MBA)</option>
+              <option>School of ENGINEERING</option>
+              <option>School of PHARMACY </option>
+              <option>School of INFORMATION TECHNOLOGY</option>
+              <option>School of LIBRARY ARTS</option>
+              <option>Other</option>
+            </select></label
+          ><label class="text-sm font-semibold"
+            >Academic year<select
+              id="profile-year"
+              required
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"
+            >
+              <option value="">Select year</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>Final Year</option>
+              <option>Postgrad</option>
+            </select></label
+          ><label class="sm:col-span-2 text-sm font-semibold"
+            >Phone number<input
+              id="profile-phone"
+              required
+              type="tel"
+              placeholder="+91 98765 43210"
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200" /></label
+          ><button
+            class="sm:col-span-2 h-12 rounded-xl bg-brand text-white font-bold"
+          >
+            Save & continue
+          </button>
+        </form>
+      </div>
+    </div>
 
-  <div id="report-modal" class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-sm p-4 overflow-y-auto"><div class="modal max-w-2xl mx-auto mt-4 bg-white rounded-3xl shadow-2xl"><div class="flex items-center justify-between p-5 border-b"><div><p class="text-xs font-bold text-brand uppercase tracking-widest">Campus report</p><h2 class="font-display text-xl font-extrabold">Create a new listing</h2></div><button onclick="closeModal('report-modal')" class="w-9 h-9 rounded-full bg-slate-100 grid place-items-center"><i data-lucide="x" class="w-4 h-4"></i></button></div><form id="report-form" onsubmit="submitReport(event)" class="p-5 grid sm:grid-cols-2 gap-4"><div class="sm:col-span-2 grid grid-cols-2 gap-3"><label class="cursor-pointer"><input type="radio" name="report-type" value="lost" checked class="peer sr-only"><span class="h-14 rounded-xl border-2 border-slate-200 peer-checked:border-[#ff7a66] peer-checked:bg-orange-50 flex items-center justify-center gap-2 font-bold"><i data-lucide="search-x" class="w-4 h-4"></i> Lost item</span></label><label class="cursor-pointer"><input type="radio" name="report-type" value="found" class="peer sr-only"><span class="h-14 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 flex items-center justify-center gap-2 font-bold"><i data-lucide="hand-heart" class="w-4 h-4"></i> Found item</span></label></div><label class="text-sm font-semibold">Item title<input id="report-title" required class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200" placeholder="e.g. Silver laptop charger"></label><label class="text-sm font-semibold">Category<select id="report-category" required class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"><option>Electronics</option><option>IDs &amp; Cards</option><option>Keys</option><option>Books &amp; Notes</option><option>Accessories</option><option>Bags &amp; Clothing</option><option>Other</option></select></label><label class="text-sm font-semibold">Campus location<input id="report-location" required class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200" placeholder="Library, 2nd floor"></label><label class="text-sm font-semibold">Date<input id="report-date" required type="date" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"></label><label class="text-sm font-semibold">Identifying mark<input id="report-mark" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200" placeholder="Color, sticker, scratch…"></label><label class="text-sm font-semibold">Contact info<input id="report-contact" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200" placeholder="Email or phone"></label><label class="sm:col-span-2 text-sm font-semibold">Description<textarea id="report-description" required rows="3" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="Share useful context without revealing every identifying detail."></textarea></label><div class="sm:col-span-2 flex justify-end gap-3 pt-2"><button type="button" onclick="closeModal('report-modal')" class="px-4 h-11 rounded-xl border">Cancel</button><button class="px-5 h-11 rounded-xl bg-brand text-white font-bold">Publish report</button></div></form></div></div>
+    <div
+      id="report-modal"
+      class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-sm p-4 overflow-y-auto"
+    >
+      <div class="modal max-w-2xl mx-auto mt-4 bg-white rounded-3xl shadow-2xl">
+        <div class="flex items-center justify-between p-5 border-b">
+          <div>
+            <p class="text-xs font-bold text-brand uppercase tracking-widest">
+              Campus report
+            </p>
+            <h2 class="font-display text-xl font-extrabold">
+              Create a new listing
+            </h2>
+          </div>
+          <button
+            onclick="closeModal('report-modal')"
+            class="w-9 h-9 rounded-full bg-slate-100 grid place-items-center"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <form
+          id="report-form"
+          onsubmit="submitReport(event)"
+          class="p-5 grid sm:grid-cols-2 gap-4"
+        >
+          <div class="sm:col-span-2 grid grid-cols-2 gap-3">
+            <label class="cursor-pointer"
+              ><input
+                type="radio"
+                name="report-type"
+                value="lost"
+                checked
+                class="peer sr-only"
+              /><span
+                class="h-14 rounded-xl border-2 border-slate-200 peer-checked:border-[#ff7a66] peer-checked:bg-orange-50 flex items-center justify-center gap-2 font-bold"
+                ><i data-lucide="search-x" class="w-4 h-4"></i> Lost item</span
+              ></label
+            ><label class="cursor-pointer"
+              ><input
+                type="radio"
+                name="report-type"
+                value="found"
+                class="peer sr-only"
+              /><span
+                class="h-14 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 flex items-center justify-center gap-2 font-bold"
+                ><i data-lucide="hand-heart" class="w-4 h-4"></i> Found
+                item</span
+              ></label
+            >
+          </div>
+          <label class="text-sm font-semibold"
+            >Item title<input
+              id="report-title"
+              required
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"
+              placeholder="e.g. Silver laptop charger" /></label
+          ><label class="text-sm font-semibold"
+            >Category<select
+              id="report-category"
+              required
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"
+            >
+              <option>Electronics</option>
+              <option>IDs &amp; Cards</option>
+              <option>Keys</option>
+              <option>Books &amp; Notes</option>
+              <option>Accessories</option>
+              <option>Bags &amp; Clothing</option>
+              <option>Other</option>
+            </select></label
+          ><label class="text-sm font-semibold"
+            >Campus location<input
+              id="report-location"
+              required
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"
+              placeholder="Library, 2nd floor" /></label
+          ><label class="text-sm font-semibold"
+            >Date<input
+              id="report-date"
+              required
+              type="date"
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200" /></label
+          ><label class="text-sm font-semibold"
+            >Identifying mark<input
+              id="report-mark"
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"
+              placeholder="Color, sticker, scratch…" /></label
+          ><label class="text-sm font-semibold"
+            >Contact info<input
+              id="report-contact"
+              class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200"
+              placeholder="Email or phone" /></label
+          ><label class="sm:col-span-2 text-sm font-semibold"
+            >Description<textarea
+              id="report-description"
+              required
+              rows="3"
+              class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200"
+              placeholder="Share useful context without revealing every identifying detail."
+            ></textarea>
+          </label>
+          <div class="sm:col-span-2 flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onclick="closeModal('report-modal')"
+              class="px-4 h-11 rounded-xl border"
+            >
+              Cancel</button
+            ><button class="px-5 h-11 rounded-xl bg-brand text-white font-bold">
+              Publish report
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
-  <div id="detail-modal" class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-sm p-4 overflow-y-auto"><div id="detail-content" class="modal max-w-2xl mx-auto mt-6"></div></div>
-  <div id="toast-container" class="fixed right-4 bottom-4 z-[80] space-y-2"></div>
+    <div
+      id="detail-modal"
+      class="hidden fixed inset-0 z-[60] bg-ink/55 backdrop-blur-sm p-4 overflow-y-auto"
+    >
+      <div id="detail-content" class="modal max-w-2xl mx-auto mt-6"></div>
+    </div>
+    <div
+      id="toast-container"
+      class="fixed right-4 bottom-4 z-[80] space-y-2"
+    ></div>
 
-<script>
-let token=localStorage.getItem('unitrace_token'); let user=JSON.parse(localStorage.getItem('unitrace_user')||'null'); let allItems=[]; let typeFilter='All'; let googleClientId=''; let selectedItem=null;
-const authHeaders=()=>token?{'Authorization':'Bearer '+token,'Content-Type':'application/json'}:{'Content-Type':'application/json'};
-async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{...authHeaders(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed');return d}
-async function init(){try{const c=await api('/api/config');googleClientId=c.googleClientId;if(googleClientId){await loadGoogle();}}catch(e){console.error(e)}renderAuth();await loadItems();if(user&&!user.is_profile_complete)openProfileModal(user)}
-async function loadGoogle(){if(!document.querySelector('#gis-script')){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.id='gis-script';s.src='https://accounts.google.com/gsi/client';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}if(window.google&&googleClientId)google.accounts.id.initialize({client_id:googleClientId,callback:handleGoogle});}
-async function handleGoogle(response){try{const data=await api('/api/auth/google',{method:'POST',body:JSON.stringify({credential:response.credential})});token=data.token;user=data.user;localStorage.setItem('unitrace_token',token);localStorage.setItem('unitrace_user',JSON.stringify(user));renderAuth();if(!user.is_profile_complete)openProfileModal(user);else toast('Signed in securely','success');await loadItems()}catch(e){toast(e.message,'error')}}
-function renderAuth(){const area=document.getElementById('auth-area');if(!token||!user){area.innerHTML=`<button id="google-signin" class="h-10 px-3 rounded-xl bg-ink text-white text-sm font-bold flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i><span class="hidden sm:inline">Sign in</span></button>`;document.getElementById('google-signin').onclick=()=>{if(window.google)google.accounts.id.prompt();else toast('Google Sign-In is unavailable','error')};setTimeout(()=>{if(window.google&&googleClientId){google.accounts.id.renderButton(document.getElementById('google-signin'),{theme:'filled_black',size:'medium',shape:'pill',text:'signin'});}},0)}else{area.innerHTML=`<div class="flex items-center gap-2"><img src="${escapeHtml(user.avatar_url||'')}" onerror="this.style.display='none'" class="w-9 h-9 rounded-full bg-slate-200"><div class="hidden lg:block"><div class="text-xs font-bold leading-tight">${escapeHtml(user.full_name||'Student')}</div><button onclick="logout()" class="text-[11px] text-slate-500 hover:text-rose-600">Logout</button></div></div>`}updateMobileMenuUser();lucide.createIcons()}
-function toggleMobileMenu(open) {
-  const menu = document.getElementById('mobile-menu');
-  const overlay = document.getElementById('mobile-menu-overlay');
-  const button = document.getElementById('mobile-menu-button');
-  if (!menu || !overlay) return;
-  const shouldOpen = open === undefined ? menu.classList.contains('translate-x-full') : open;
-  menu.classList.toggle('translate-x-full', !shouldOpen);
-  overlay.classList.toggle('hidden', !shouldOpen);
-  document.body.classList.toggle('overflow-hidden', shouldOpen);
-  if (button) button.setAttribute('aria-expanded', String(shouldOpen));
-}
-function updateMobileMenuUser() {
-  const zone = document.getElementById('mobile-menu-user');
-  if (!zone) return;
-  if (!token || !user) {
-    zone.innerHTML = `<button onclick="toggleMobileMenu(false); if(window.google) google.accounts.id.prompt(); else toast('Google Sign-In is unavailable','error')" class="w-full h-12 rounded-xl bg-ink text-white font-bold flex items-center justify-center gap-2"><i data-lucide="log-in" class="w-5 h-5"></i>Sign in with Google</button>`;
-  } else {
-    zone.innerHTML = `<div class="flex items-center gap-3 mb-3 px-1"><img src="${escapeHtml(user.avatar_url || '')}" onerror="this.style.display='none'" class="w-11 h-11 rounded-full bg-slate-100"><div class="min-w-0"><p class="font-bold text-sm truncate">${escapeHtml(user.full_name || 'Student')}</p><p class="text-xs text-slate-500 truncate">${escapeHtml(user.email || '')}</p></div></div><button onclick="toggleMobileMenu(false); logout()" class="w-full h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-bold flex items-center justify-center gap-2"><i data-lucide="log-out" class="w-5 h-5"></i>Logout</button>`;
-  }
-  if (window.lucide) lucide.createIcons();
-}
-function logout(){toggleMobileMenu(false);token=null;user=null;localStorage.removeItem('unitrace_token');localStorage.removeItem('unitrace_user');renderAuth();showView('explore');toast('Logged out','success')}
-function requireAuth(action){if(!token||!user){toast('Please sign in with Google first','error');return}if(!user.is_profile_complete){openProfileModal(user);return}action()}
-function showView(view){document.getElementById('explore-view').classList.toggle('hidden',view!=='explore');document.getElementById('profile-view').classList.toggle('hidden',view!='profile');document.querySelectorAll('.nav-tab').forEach(x=>x.className='nav-tab px-4 py-2 rounded-lg text-sm font-semibold');document.getElementById('nav-'+view)?.classList.add('bg-white','shadow-sm','text-ink');if(view==='profile')requireAuth(showProfile);lucide.createIcons()}
-function openProfileModal(profile= user){if(profile){document.getElementById('profile-campus').value=profile.campus||'';document.getElementById('profile-dept').value=profile.dept||'';document.getElementById('profile-year').value=profile.year||'';document.getElementById('profile-phone').value=profile.phone||''}document.getElementById('profile-modal').classList.remove('hidden')}
-async function submitProfile(e){e.preventDefault();try{const d=await api('/api/users/profile',{method:'PUT',body:JSON.stringify({campus:document.getElementById('profile-campus').value,dept:document.getElementById('profile-dept').value,year:document.getElementById('profile-year').value,phone:document.getElementById('profile-phone').value})});token=d.token;user=d.user;localStorage.setItem('unitrace_token',token);localStorage.setItem('unitrace_user',JSON.stringify(user));closeModal('profile-modal');renderAuth();toast('Student profile saved','success');await loadItems()}catch(e){toast(e.message,'error')}}
-async function loadItems(){try{const q=new URLSearchParams();if(typeFilter!='All')q.set('type',typeFilter);const cat=document.getElementById('categoryFilter')?.value;if(cat)q.set('category',cat);const status=document.getElementById('statusFilter')?.value;if(status)q.set('status',status);const search=document.getElementById('search')?.value;if(search)q.set('search',search);allItems=await api('/api/items?'+q);renderItems()}catch(e){document.getElementById('items-grid').innerHTML=`<div class="md:col-span-3 text-center py-16 text-slate-500">${escapeHtml(e.message)}</div>`}}
-function setFilter(kind,value,el){typeFilter=value;el.parentElement.querySelectorAll('button').forEach(b=>b.className='');el.className='filter-type bg-white shadow-sm text-ink';loadItems()}
-function renderItems(){const grid=document.getElementById('items-grid');document.getElementById('result-count').textContent=`${allItems.length} ${allItems.length===1?'report':'reports'}`;const active=allItems.filter(i=>i.status==='active').length;const returned=allItems.filter(i=>i.status==='returned').length;document.getElementById('stat-total').textContent=allItems.length;document.getElementById('stat-active').textContent=active;document.getElementById('stat-returned').textContent=returned;document.getElementById('live-count').textContent=`${active} active`;if(!allItems.length){grid.innerHTML=`<div class="md:col-span-3 rounded-2xl border border-dashed border-slate-300 py-16 text-center"><i data-lucide="package-open" class="w-8 h-8 mx-auto text-slate-400"></i><p class="mt-3 font-bold">No reports match this view</p></div>`;lucide.createIcons();return}const icon={Electronics:'laptop', 'IDs & Cards':'badge-check',Keys:'key-round','Books & Notes':'book-open',Accessories:'watch', 'Bags & Clothing':'shirt',Other:'package'};grid.innerHTML=allItems.map(i=>{const lost=i.report_type==='lost';const s=i.status;return `<article class="bg-white border border-slate-200 rounded-2xl p-5 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/60 transition-all"><div class="flex items-center justify-between"><span class="text-xs font-bold px-2.5 py-1 rounded-full ${lost?'bg-orange-50 text-orange-700':'bg-emerald-50 text-emerald-700'}"><span class="inline-block w-1.5 h-1.5 rounded-full ${lost?'bg-orange-500':'bg-emerald-500'} mr-1"></span>${lost?'LOST':'FOUND'}</span><span class="text-xs px-2 py-1 rounded-lg ${s==='returned'?'bg-emerald-100 text-emerald-700':s==='claimed'?'bg-violet-100 text-violet-800':'bg-slate-100 text-slate-600'}">${escapeHtml(s)}</span></div><div class="mt-5 flex items-start gap-3"><div class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 grid place-items-center"><i data-lucide="${icon[i.category]||'package'}" class="w-5 h-5 text-slate-600"></i></div><div class="min-w-0"><h3 class="font-display font-extrabold leading-tight">${escapeHtml(i.title)}</h3><p class="mt-1 text-xs font-semibold text-brand">${escapeHtml(i.category)}</p></div></div><p class="mt-4 h-10 text-sm text-slate-500 line-clamp-2">${escapeHtml(i.description)}</p><div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-500"><div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#ff7a66]"></i><span class="truncate">${escapeHtml(i.location)}</span></div><div class="flex items-center justify-between"><span>${formatDate(i.date_reported)}</span><span>${escapeHtml(i.poster_dept||'Campus')} · ${escapeHtml(i.poster_year||'Student')}</span></div></div><button onclick="openDetail(${i.id})" class="mt-4 w-full h-10 rounded-xl border border-slate-200 hover:border-brand hover:text-brand text-sm font-bold">View &amp; claim</button></article>`}).join('');lucide.createIcons()}
-function openDetail(id){selectedItem=allItems.find(i=>i.id===id);if(!selectedItem)return;const i=selectedItem;document.getElementById('detail-content').innerHTML=`<div class="bg-white rounded-3xl overflow-hidden shadow-2xl"><div class="p-5 border-b flex justify-between"><div><span class="text-xs font-bold ${i.report_type==='lost'?'text-orange-600':'text-emerald-600'}">${i.report_type.toUpperCase()} REPORT</span><p class="text-xs text-slate-400 mt-1">#UT-${i.id}</p></div><button onclick="closeModal('detail-modal')" class="w-9 h-9 rounded-full bg-slate-100 grid place-items-center"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="p-5"><h2 class="font-display text-2xl font-extrabold">${escapeHtml(i.title)}</h2><div class="mt-3 flex flex-wrap gap-2"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-xs">${escapeHtml(i.category)}</span><span class="px-2.5 py-1 rounded-full bg-slate-100 text-xs">${escapeHtml(i.location)}</span></div><p class="mt-5 text-sm leading-relaxed text-slate-600">${escapeHtml(i.description)}</p><div class="mt-4 p-4 rounded-xl bg-slate-50 text-sm"><b>Identifying clue</b><p class="text-slate-500 mt-1">${escapeHtml(i.identifying_mark||'No additional clue supplied')}</p></div><form id="claim-form" onsubmit="submitClaim(event)" class="mt-5 border-t pt-5"><h3 class="font-bold">${i.report_type==='lost'?'Send a found-item lead':'Request ownership verification'}</h3><p class="text-xs text-slate-500 mt-1 mb-3">Use specific details only the true owner would know.</p><input id="claim-contact" required placeholder="Your campus email or phone" value="${escapeHtml(user?.phone||user?.email||'')}" class="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm"><textarea id="claim-message" required rows="3" class="mt-3 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Describe the matching details or handover plan…"></textarea><button class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-bold">Submit verification</button></form></div></div>`;document.getElementById('detail-modal').classList.remove('hidden');lucide.createIcons()}
-async function submitClaim(e){e.preventDefault();if(!token||!user){closeModal('detail-modal');toast('Sign in before submitting a claim','error');return}try{await api(`/api/items/${selectedItem.id}/claims`,{method:'POST',body:JSON.stringify({claimant_contact:document.getElementById('claim-contact').value,verification_message:document.getElementById('claim-message').value})});closeModal('detail-modal');toast('Your verification request was sent','success');await loadItems()}catch(e){toast(e.message,'error')}
-}
-function openReportModal(type='lost'){requireAuth(()=>{document.getElementById('report-form').reset();document.querySelector(`input[name="report-type"][value="${type}"]`).checked=true;document.getElementById('report-date').value=new Date().toISOString().slice(0,10);document.getElementById('report-modal').classList.remove('hidden');lucide.createIcons()})}
-async function submitReport(e){e.preventDefault();try{await api('/api/items',{method:'POST',body:JSON.stringify({report_type:document.querySelector('input[name="report-type"]:checked').value,title:document.getElementById('report-title').value,category:document.getElementById('report-category').value,location:document.getElementById('report-location').value,date_reported:document.getElementById('report-date').value,identifying_mark:document.getElementById('report-mark').value,contact_info:document.getElementById('report-contact').value,description:document.getElementById('report-description').value})});closeModal('report-modal');toast('Report published','success');showView('explore');await loadItems()}catch(e){toast(e.message,'error')}}
-async function showProfile(){document.getElementById('explore-view').classList.add('hidden');document.getElementById('profile-view').classList.remove('hidden');document.querySelectorAll('.nav-tab').forEach(x=>x.className='nav-tab px-4 py-2 rounded-lg text-sm font-semibold');document.getElementById('nav-profile')?.classList.add('bg-white','shadow-sm','text-ink');try{const d=await api('/api/users/me/dashboard');renderProfile(d)}catch(e){toast(e.message,'error')}
-}
-function renderProfile(d){const p=d.profile;const view=document.getElementById('profile-view');view.innerHTML=`<div class="bg-ink rounded-3xl p-6 md:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center gap-5"><img src="${escapeHtml(p.avatar_url||'')}" onerror="this.style.display='none'" class="w-20 h-20 rounded-2xl bg-white/10"><div class="flex-1"><p class="text-xs text-indigo-200 font-bold uppercase tracking-widest">Student profile</p><h1 class="mt-1 font-display text-3xl font-extrabold">${escapeHtml(p.full_name)}</h1><p class="mt-1 text-sm text-slate-300">${escapeHtml(p.email)}</p><div class="mt-3 flex flex-wrap gap-2 text-xs"><span class="px-2.5 py-1 rounded-full bg-white/10">${escapeHtml(p.campus||'Campus')}</span><span class="px-2.5 py-1 rounded-full bg-white/10">${escapeHtml(p.dept||'Department')}</span><span class="px-2.5 py-1 rounded-full bg-white/10">${escapeHtml(p.year||'Year')}</span></div></div><button onclick="openProfileModal()" class="px-4 h-10 rounded-xl bg-white text-ink text-sm font-bold">Edit profile</button></div><div class="mt-7 grid xl:grid-cols-[1.25fr_.75fr] gap-5"><section><div class="flex justify-between items-end mb-3"><h2 class="font-display text-xl font-extrabold">My posted listings</h2><span class="text-xs text-slate-500">${d.my_listings.length} listings</span></div><div class="space-y-3">${d.my_listings.map(item=>profileListing(item)).join('')||'<div class="p-8 text-center bg-white border border-dashed rounded-2xl text-slate-500">No listings yet</div>'}</div></section><section><div class="flex justify-between items-end mb-3"><h2 class="font-display text-xl font-extrabold">My claim requests</h2><span class="text-xs text-slate-500">${d.my_claims.length} requests</span></div><div class="space-y-3">${d.my_claims.map(c=>`<article class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex justify-between gap-3"><div><h3 class="font-bold">${escapeHtml(c.title)}</h3><p class="text-xs text-slate-500 mt-1">${formatDate(c.date_reported)}</p></div><span class="h-fit px-2 py-1 rounded-full text-xs font-bold ${c.claim_status==='approved'?'bg-emerald-100 text-emerald-700':c.claim_status==='rejected'?'bg-rose-100 text-rose-700':'bg-amber-100 text-amber-700'}">${escapeHtml(c.claim_status)}</span></div></article>`).join('')||'<div class="p-8 text-center bg-white border border-dashed rounded-2xl text-slate-500">No claims submitted</div>'}</div></section></div>`;lucide.createIcons()}
-function profileListing(item){return `<article class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex flex-col sm:flex-row justify-between gap-3"><div><div class="flex gap-2"><span class="text-xs font-bold text-brand">${escapeHtml(item.report_type.toUpperCase())}</span><span class="text-xs text-slate-400">#UT-${item.id}</span></div><h3 class="mt-1 font-bold">${escapeHtml(item.title)}</h3></div><select onchange="updateItemStatus(${item.id},this.value)" class="h-9 rounded-lg border border-slate-200 px-2 text-xs font-bold"><option ${item.status==='active'?'selected':''} value="active">Active</option><option ${item.status==='claimed'?'selected':''} value="claimed">Claimed</option><option ${item.status==='returned'?'selected':''} value="returned">Returned</option></select></div>${item.claims?.length?`<details class="mt-3"><summary class="cursor-pointer text-xs font-bold text-brand">${item.claims.length} incoming claim${item.claims.length===1?'':'s'}</summary><div class="mt-2 space-y-2">${item.claims.map(c=>`<div class="p-3 rounded-xl bg-slate-50"><div class="flex justify-between"><b class="text-sm">${escapeHtml(c.claimant_name)}</b><span class="text-xs ${c.status==='approved'?'text-emerald-600':c.status==='rejected'?'text-rose-600':'text-amber-600'}">${escapeHtml(c.status)}</span></div><p class="text-xs text-slate-500 mt-1">${escapeHtml(c.claimant_dept||'Student')} · ${escapeHtml(c.claimant_year||'')}</p><p class="mt-2 text-sm">${escapeHtml(c.verification_message)}</p><p class="mt-1 text-xs text-slate-500">${escapeHtml(c.claimant_contact)}</p>${c.status==='pending'?`<div class="mt-3 flex gap-2"><button onclick="reviewClaim(${c.id},'approved')" class="px-3 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold">Approve handover</button><button onclick="reviewClaim(${c.id},'rejected')" class="px-3 h-8 rounded-lg border text-xs font-bold">Reject</button></div>`:''}</div>`).join('')}</div></details>`:'<p class="mt-3 text-xs text-slate-400">No claims yet</p>'}</article>`}
-async function updateItemStatus(id,status){try{await api(`/api/items/${id}/status`,{method:'PATCH',body:JSON.stringify({status})});toast('Listing status updated','success');await showProfile();await loadItems()}catch(e){toast(e.message,'error')}
-}
-async function reviewClaim(id,status){try{await api(`/api/claims/${id}`,{method:'PATCH',body:JSON.stringify({status})});toast(status==='approved'?'Handover approved':'Claim rejected','success');await showProfile();await loadItems()}catch(e){toast(e.message,'error')}
-}
-function closeModal(id){document.getElementById(id).classList.add('hidden')}
-function toast(message,type='success'){const c=document.getElementById('toast-container'),t=document.createElement('div');t.className=`px-4 py-3 rounded-xl text-sm font-bold shadow-xl ${type==='error'?'bg-rose-600 text-white':'bg-ink text-white'} flex items-center gap-2`;t.innerHTML=`<i data-lucide="${type==='error'?'circle-alert':'circle-check'}" class="w-4 h-4"></i>${escapeHtml(message)}`;c.appendChild(t);lucide.createIcons();setTimeout(()=>t.remove(),3200)}
-function formatDate(d){if(!d)return 'Recently';return new Date(d+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
-function escapeHtml(v){return String(v||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]))}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('[id$="-modal"],#detail-modal').forEach(x=>x.classList.add('hidden'));toggleMobileMenu(false)}});
-window.addEventListener('DOMContentLoaded',init);
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(error => {
-        console.warn('CampusFinds service worker registration failed:', error);
+    <script>
+      let token = localStorage.getItem("unitrace_token");
+      let user = JSON.parse(localStorage.getItem("unitrace_user") || "null");
+      let allItems = [];
+      let typeFilter = "All";
+      let googleClientId = "";
+      let selectedItem = null;
+      const authHeaders = () =>
+        token
+          ? {
+              Authorization: "Bearer " + token,
+              "Content-Type": "application/json",
+            }
+          : { "Content-Type": "application/json" };
+      async function api(url, opts = {}) {
+        const r = await fetch(url, {
+          ...opts,
+          headers: { ...authHeaders(), ...(opts.headers || {}) },
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || "Request failed");
+        return d;
+      }
+      async function init() {
+        try {
+          const c = await api("/api/config");
+          googleClientId = c.googleClientId;
+          if (googleClientId) {
+            await loadGoogle();
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        renderAuth();
+        await loadItems();
+        if (user && !user.is_profile_complete) openProfileModal(user);
+      }
+      async function loadGoogle() {
+        if (!document.querySelector("#gis-script")) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.id = "gis-script";
+            s.src = "https://accounts.google.com/gsi/client";
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        if (window.google && googleClientId)
+          google.accounts.id.initialize({
+            client_id: googleClientId,
+            callback: handleGoogle,
+          });
+      }
+      async function handleGoogle(response) {
+        try {
+          const data = await api("/api/auth/google", {
+            method: "POST",
+            body: JSON.stringify({ credential: response.credential }),
+          });
+          token = data.token;
+          user = data.user;
+          localStorage.setItem("unitrace_token", token);
+          localStorage.setItem("unitrace_user", JSON.stringify(user));
+          renderAuth();
+          if (!user.is_profile_complete) openProfileModal(user);
+          else toast("Signed in securely", "success");
+          await loadItems();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      function renderAuth() {
+        const area = document.getElementById("auth-area");
+        if (!token || !user) {
+          area.innerHTML = `<button id="google-signin" class="h-10 px-3 rounded-xl bg-ink text-white text-sm font-bold flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i><span class="hidden sm:inline">Sign in</span></button>`;
+          document.getElementById("google-signin").onclick = () => {
+            if (window.google) google.accounts.id.prompt();
+            else toast("Google Sign-In is unavailable", "error");
+          };
+          setTimeout(() => {
+            if (window.google && googleClientId) {
+              google.accounts.id.renderButton(
+                document.getElementById("google-signin"),
+                {
+                  theme: "filled_black",
+                  size: "medium",
+                  shape: "pill",
+                  text: "signin",
+                },
+              );
+            }
+          }, 0);
+        } else {
+          area.innerHTML = `<div class="flex items-center gap-2"><img src="${escapeHtml(user.avatar_url || "")}" onerror="this.style.display='none'" class="w-9 h-9 rounded-full bg-slate-200"><div class="hidden lg:block"><div class="text-xs font-bold leading-tight">${escapeHtml(user.full_name || "Student")}</div><button onclick="logout()" class="text-[11px] text-slate-500 hover:text-rose-600">Logout</button></div></div>`;
+        }
+        updateMobileMenuUser();
+        lucide.createIcons();
+      }
+      function toggleMobileMenu(open) {
+        const menu = document.getElementById("mobile-menu");
+        const overlay = document.getElementById("mobile-menu-overlay");
+        const button = document.getElementById("mobile-menu-button");
+        if (!menu || !overlay) return;
+        const shouldOpen =
+          open === undefined
+            ? menu.classList.contains("translate-x-full")
+            : open;
+        menu.classList.toggle("translate-x-full", !shouldOpen);
+        overlay.classList.toggle("hidden", !shouldOpen);
+        document.body.classList.toggle("overflow-hidden", shouldOpen);
+        if (button) button.setAttribute("aria-expanded", String(shouldOpen));
+      }
+      function updateMobileMenuUser() {
+        const zone = document.getElementById("mobile-menu-user");
+        if (!zone) return;
+        if (!token || !user) {
+          zone.innerHTML = `<button onclick="toggleMobileMenu(false); if(window.google) google.accounts.id.prompt(); else toast('Google Sign-In is unavailable','error')" class="w-full h-12 rounded-xl bg-ink text-white font-bold flex items-center justify-center gap-2"><i data-lucide="log-in" class="w-5 h-5"></i>Sign in with Google</button>`;
+        } else {
+          zone.innerHTML = `<div class="flex items-center gap-3 mb-3 px-1"><img src="${escapeHtml(user.avatar_url || "")}" onerror="this.style.display='none'" class="w-11 h-11 rounded-full bg-slate-100"><div class="min-w-0"><p class="font-bold text-sm truncate">${escapeHtml(user.full_name || "Student")}</p><p class="text-xs text-slate-500 truncate">${escapeHtml(user.email || "")}</p></div></div><button onclick="toggleMobileMenu(false); logout()" class="w-full h-12 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 font-bold flex items-center justify-center gap-2"><i data-lucide="log-out" class="w-5 h-5"></i>Logout</button>`;
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+      function logout() {
+        toggleMobileMenu(false);
+        token = null;
+        user = null;
+        localStorage.removeItem("unitrace_token");
+        localStorage.removeItem("unitrace_user");
+        renderAuth();
+        showView("explore");
+        toast("Logged out", "success");
+      }
+      function requireAuth(action) {
+        if (!token || !user) {
+          toast("Please sign in with Google first", "error");
+          return;
+        }
+        if (!user.is_profile_complete) {
+          openProfileModal(user);
+          return;
+        }
+        action();
+      }
+      function showView(view) {
+        document
+          .getElementById("explore-view")
+          .classList.toggle("hidden", view !== "explore");
+        document
+          .getElementById("profile-view")
+          .classList.toggle("hidden", view != "profile");
+        document
+          .querySelectorAll(".nav-tab")
+          .forEach(
+            (x) =>
+              (x.className =
+                "nav-tab px-4 py-2 rounded-lg text-sm font-semibold"),
+          );
+        document
+          .getElementById("nav-" + view)
+          ?.classList.add("bg-white", "shadow-sm", "text-ink");
+        if (view === "profile") requireAuth(showProfile);
+        lucide.createIcons();
+      }
+      function openProfileModal(profile = user) {
+        if (profile) {
+          document.getElementById("profile-campus").value =
+            profile.campus || "";
+          document.getElementById("profile-dept").value = profile.dept || "";
+          document.getElementById("profile-year").value = profile.year || "";
+          document.getElementById("profile-phone").value = profile.phone || "";
+        }
+        document.getElementById("profile-modal").classList.remove("hidden");
+      }
+      async function submitProfile(e) {
+        e.preventDefault();
+        try {
+          const d = await api("/api/users/profile", {
+            method: "PUT",
+            body: JSON.stringify({
+              campus: document.getElementById("profile-campus").value,
+              dept: document.getElementById("profile-dept").value,
+              year: document.getElementById("profile-year").value,
+              phone: document.getElementById("profile-phone").value,
+            }),
+          });
+          token = d.token;
+          user = d.user;
+          localStorage.setItem("unitrace_token", token);
+          localStorage.setItem("unitrace_user", JSON.stringify(user));
+          closeModal("profile-modal");
+          renderAuth();
+          toast("Student profile saved", "success");
+          await loadItems();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      async function loadItems() {
+        try {
+          const q = new URLSearchParams();
+          if (typeFilter != "All") q.set("type", typeFilter);
+          const cat = document.getElementById("categoryFilter")?.value;
+          if (cat) q.set("category", cat);
+          const status = document.getElementById("statusFilter")?.value;
+          if (status) q.set("status", status);
+          const search = document.getElementById("search")?.value;
+          if (search) q.set("search", search);
+          allItems = await api("/api/items?" + q);
+          renderItems();
+        } catch (e) {
+          document.getElementById("items-grid").innerHTML =
+            `<div class="md:col-span-3 text-center py-16 text-slate-500">${escapeHtml(e.message)}</div>`;
+        }
+      }
+      function setFilter(kind, value, el) {
+        typeFilter = value;
+        el.parentElement
+          .querySelectorAll("button")
+          .forEach((b) => (b.className = ""));
+        el.className = "filter-type bg-white shadow-sm text-ink";
+        loadItems();
+      }
+      function renderItems() {
+        const grid = document.getElementById("items-grid");
+        document.getElementById("result-count").textContent =
+          `${allItems.length} ${allItems.length === 1 ? "report" : "reports"}`;
+        const active = allItems.filter((i) => i.status === "active").length;
+        const returned = allItems.filter((i) => i.status === "returned").length;
+        document.getElementById("stat-total").textContent = allItems.length;
+        document.getElementById("stat-active").textContent = active;
+        document.getElementById("stat-returned").textContent = returned;
+        document.getElementById("live-count").textContent = `${active} active`;
+        if (!allItems.length) {
+          grid.innerHTML = `<div class="md:col-span-3 rounded-2xl border border-dashed border-slate-300 py-16 text-center"><i data-lucide="package-open" class="w-8 h-8 mx-auto text-slate-400"></i><p class="mt-3 font-bold">No reports match this view</p></div>`;
+          lucide.createIcons();
+          return;
+        }
+        const icon = {
+          Electronics: "laptop",
+          "IDs & Cards": "badge-check",
+          Keys: "key-round",
+          "Books & Notes": "book-open",
+          Accessories: "watch",
+          "Bags & Clothing": "shirt",
+          Other: "package",
+        };
+        grid.innerHTML = allItems
+          .map((i) => {
+            const lost = i.report_type === "lost";
+            const s = i.status;
+            return `<article class="bg-white border border-slate-200 rounded-2xl p-5 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/60 transition-all"><div class="flex items-center justify-between"><span class="text-xs font-bold px-2.5 py-1 rounded-full ${lost ? "bg-orange-50 text-orange-700" : "bg-emerald-50 text-emerald-700"}"><span class="inline-block w-1.5 h-1.5 rounded-full ${lost ? "bg-orange-500" : "bg-emerald-500"} mr-1"></span>${lost ? "LOST" : "FOUND"}</span><span class="text-xs px-2 py-1 rounded-lg ${s === "returned" ? "bg-emerald-100 text-emerald-700" : s === "claimed" ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-600"}">${escapeHtml(s)}</span></div><div class="mt-5 flex items-start gap-3"><div class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 grid place-items-center"><i data-lucide="${icon[i.category] || "package"}" class="w-5 h-5 text-slate-600"></i></div><div class="min-w-0"><h3 class="font-display font-extrabold leading-tight">${escapeHtml(i.title)}</h3><p class="mt-1 text-xs font-semibold text-brand">${escapeHtml(i.category)}</p></div></div><p class="mt-4 h-10 text-sm text-slate-500 line-clamp-2">${escapeHtml(i.description)}</p><div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-500"><div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#ff7a66]"></i><span class="truncate">${escapeHtml(i.location)}</span></div><div class="flex items-center justify-between"><span>${formatDate(i.date_reported)}</span><span>${escapeHtml(i.poster_dept || "Campus")} · ${escapeHtml(i.poster_year || "Student")}</span></div></div><button onclick="openDetail(${i.id})" class="mt-4 w-full h-10 rounded-xl border border-slate-200 hover:border-brand hover:text-brand text-sm font-bold">View &amp; claim</button></article>`;
+          })
+          .join("");
+        lucide.createIcons();
+      }
+      function openDetail(id) {
+        selectedItem = allItems.find((i) => i.id === id);
+        if (!selectedItem) return;
+        const i = selectedItem;
+        document.getElementById("detail-content").innerHTML =
+          `<div class="bg-white rounded-3xl overflow-hidden shadow-2xl"><div class="p-5 border-b flex justify-between"><div><span class="text-xs font-bold ${i.report_type === "lost" ? "text-orange-600" : "text-emerald-600"}">${i.report_type.toUpperCase()} REPORT</span><p class="text-xs text-slate-400 mt-1">#UT-${i.id}</p></div><button onclick="closeModal('detail-modal')" class="w-9 h-9 rounded-full bg-slate-100 grid place-items-center"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="p-5"><h2 class="font-display text-2xl font-extrabold">${escapeHtml(i.title)}</h2><div class="mt-3 flex flex-wrap gap-2"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-xs">${escapeHtml(i.category)}</span><span class="px-2.5 py-1 rounded-full bg-slate-100 text-xs">${escapeHtml(i.location)}</span></div><p class="mt-5 text-sm leading-relaxed text-slate-600">${escapeHtml(i.description)}</p><div class="mt-4 p-4 rounded-xl bg-slate-50 text-sm"><b>Identifying clue</b><p class="text-slate-500 mt-1">${escapeHtml(i.identifying_mark || "No additional clue supplied")}</p></div><form id="claim-form" onsubmit="submitClaim(event)" class="mt-5 border-t pt-5"><h3 class="font-bold">${i.report_type === "lost" ? "Send a found-item lead" : "Request ownership verification"}</h3><p class="text-xs text-slate-500 mt-1 mb-3">Use specific details only the true owner would know.</p><input id="claim-contact" required placeholder="Your campus email or phone" value="${escapeHtml(user?.phone || user?.email || "")}" class="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm"><textarea id="claim-message" required rows="3" class="mt-3 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="Describe the matching details or handover plan…"></textarea><button class="mt-3 w-full h-11 rounded-xl bg-brand text-white font-bold">Submit verification</button></form></div></div>`;
+        document.getElementById("detail-modal").classList.remove("hidden");
+        lucide.createIcons();
+      }
+      async function submitClaim(e) {
+        e.preventDefault();
+        if (!token || !user) {
+          closeModal("detail-modal");
+          toast("Sign in before submitting a claim", "error");
+          return;
+        }
+        try {
+          await api(`/api/items/${selectedItem.id}/claims`, {
+            method: "POST",
+            body: JSON.stringify({
+              claimant_contact: document.getElementById("claim-contact").value,
+              verification_message:
+                document.getElementById("claim-message").value,
+            }),
+          });
+          closeModal("detail-modal");
+          toast("Your verification request was sent", "success");
+          await loadItems();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      function openReportModal(type = "lost") {
+        requireAuth(() => {
+          document.getElementById("report-form").reset();
+          document.querySelector(
+            `input[name="report-type"][value="${type}"]`,
+          ).checked = true;
+          document.getElementById("report-date").value = new Date()
+            .toISOString()
+            .slice(0, 10);
+          document.getElementById("report-modal").classList.remove("hidden");
+          lucide.createIcons();
+        });
+      }
+      async function submitReport(e) {
+        e.preventDefault();
+        try {
+          await api("/api/items", {
+            method: "POST",
+            body: JSON.stringify({
+              report_type: document.querySelector(
+                'input[name="report-type"]:checked',
+              ).value,
+              title: document.getElementById("report-title").value,
+              category: document.getElementById("report-category").value,
+              location: document.getElementById("report-location").value,
+              date_reported: document.getElementById("report-date").value,
+              identifying_mark: document.getElementById("report-mark").value,
+              contact_info: document.getElementById("report-contact").value,
+              description: document.getElementById("report-description").value,
+            }),
+          });
+          closeModal("report-modal");
+          toast("Report published", "success");
+          showView("explore");
+          await loadItems();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      async function showProfile() {
+        document.getElementById("explore-view").classList.add("hidden");
+        document.getElementById("profile-view").classList.remove("hidden");
+        document
+          .querySelectorAll(".nav-tab")
+          .forEach(
+            (x) =>
+              (x.className =
+                "nav-tab px-4 py-2 rounded-lg text-sm font-semibold"),
+          );
+        document
+          .getElementById("nav-profile")
+          ?.classList.add("bg-white", "shadow-sm", "text-ink");
+        try {
+          const d = await api("/api/users/me/dashboard");
+          renderProfile(d);
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      function renderProfile(d) {
+        const p = d.profile;
+        const view = document.getElementById("profile-view");
+        view.innerHTML = `<div class="bg-ink rounded-3xl p-6 md:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center gap-5"><img src="${escapeHtml(p.avatar_url || "")}" onerror="this.style.display='none'" class="w-20 h-20 rounded-2xl bg-white/10"><div class="flex-1"><p class="text-xs text-indigo-200 font-bold uppercase tracking-widest">Student profile</p><h1 class="mt-1 font-display text-3xl font-extrabold">${escapeHtml(p.full_name)}</h1><p class="mt-1 text-sm text-slate-300">${escapeHtml(p.email)}</p><div class="mt-3 flex flex-wrap gap-2 text-xs"><span class="px-2.5 py-1 rounded-full bg-white/10">${escapeHtml(p.campus || "Campus")}</span><span class="px-2.5 py-1 rounded-full bg-white/10">${escapeHtml(p.dept || "Department")}</span><span class="px-2.5 py-1 rounded-full bg-white/10">${escapeHtml(p.year || "Year")}</span></div></div><button onclick="openProfileModal()" class="px-4 h-10 rounded-xl bg-white text-ink text-sm font-bold">Edit profile</button></div><div class="mt-7 grid xl:grid-cols-[1.25fr_.75fr] gap-5"><section><div class="flex justify-between items-end mb-3"><h2 class="font-display text-xl font-extrabold">My posted listings</h2><span class="text-xs text-slate-500">${d.my_listings.length} listings</span></div><div class="space-y-3">${d.my_listings.map((item) => profileListing(item)).join("") || '<div class="p-8 text-center bg-white border border-dashed rounded-2xl text-slate-500">No listings yet</div>'}</div></section><section><div class="flex justify-between items-end mb-3"><h2 class="font-display text-xl font-extrabold">My claim requests</h2><span class="text-xs text-slate-500">${d.my_claims.length} requests</span></div><div class="space-y-3">${d.my_claims.map((c) => `<article class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex justify-between gap-3"><div><h3 class="font-bold">${escapeHtml(c.title)}</h3><p class="text-xs text-slate-500 mt-1">${formatDate(c.date_reported)}</p></div><span class="h-fit px-2 py-1 rounded-full text-xs font-bold ${c.claim_status === "approved" ? "bg-emerald-100 text-emerald-700" : c.claim_status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}">${escapeHtml(c.claim_status)}</span></div></article>`).join("") || '<div class="p-8 text-center bg-white border border-dashed rounded-2xl text-slate-500">No claims submitted</div>'}</div></section></div>`;
+        lucide.createIcons();
+      }
+      function profileListing(item) {
+        return `<article class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex flex-col sm:flex-row justify-between gap-3"><div><div class="flex gap-2"><span class="text-xs font-bold text-brand">${escapeHtml(item.report_type.toUpperCase())}</span><span class="text-xs text-slate-400">#UT-${item.id}</span></div><h3 class="mt-1 font-bold">${escapeHtml(item.title)}</h3></div><select onchange="updateItemStatus(${item.id},this.value)" class="h-9 rounded-lg border border-slate-200 px-2 text-xs font-bold"><option ${item.status === "active" ? "selected" : ""} value="active">Active</option><option ${item.status === "claimed" ? "selected" : ""} value="claimed">Claimed</option><option ${item.status === "returned" ? "selected" : ""} value="returned">Returned</option></select></div>${item.claims?.length ? `<details class="mt-3"><summary class="cursor-pointer text-xs font-bold text-brand">${item.claims.length} incoming claim${item.claims.length === 1 ? "" : "s"}</summary><div class="mt-2 space-y-2">${item.claims.map((c) => `<div class="p-3 rounded-xl bg-slate-50"><div class="flex justify-between"><b class="text-sm">${escapeHtml(c.claimant_name)}</b><span class="text-xs ${c.status === "approved" ? "text-emerald-600" : c.status === "rejected" ? "text-rose-600" : "text-amber-600"}">${escapeHtml(c.status)}</span></div><p class="text-xs text-slate-500 mt-1">${escapeHtml(c.claimant_dept || "Student")} · ${escapeHtml(c.claimant_year || "")}</p><p class="mt-2 text-sm">${escapeHtml(c.verification_message)}</p><p class="mt-1 text-xs text-slate-500">${escapeHtml(c.claimant_contact)}</p>${c.status === "pending" ? `<div class="mt-3 flex gap-2"><button onclick="reviewClaim(${c.id},'approved')" class="px-3 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold">Approve handover</button><button onclick="reviewClaim(${c.id},'rejected')" class="px-3 h-8 rounded-lg border text-xs font-bold">Reject</button></div>` : ""}</div>`).join("")}</div></details>` : '<p class="mt-3 text-xs text-slate-400">No claims yet</p>'}</article>`;
+      }
+      async function updateItemStatus(id, status) {
+        try {
+          await api(`/api/items/${id}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({ status }),
+          });
+          toast("Listing status updated", "success");
+          await showProfile();
+          await loadItems();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      async function reviewClaim(id, status) {
+        try {
+          await api(`/api/claims/${id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status }),
+          });
+          toast(
+            status === "approved" ? "Handover approved" : "Claim rejected",
+            "success",
+          );
+          await showProfile();
+          await loadItems();
+        } catch (e) {
+          toast(e.message, "error");
+        }
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+      function toast(message, type = "success") {
+        const c = document.getElementById("toast-container"),
+          t = document.createElement("div");
+        t.className = `px-4 py-3 rounded-xl text-sm font-bold shadow-xl ${type === "error" ? "bg-rose-600 text-white" : "bg-ink text-white"} flex items-center gap-2`;
+        t.innerHTML = `<i data-lucide="${type === "error" ? "circle-alert" : "circle-check"}" class="w-4 h-4"></i>${escapeHtml(message)}`;
+        c.appendChild(t);
+        lucide.createIcons();
+        setTimeout(() => t.remove(), 3200);
+      }
+      function formatDate(d) {
+        if (!d) return "Recently";
+        return new Date(d + "T00:00:00").toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+      function escapeHtml(v) {
+        return String(v || "").replace(
+          /[&<>'"]/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              "'": "&#039;",
+              '"': "&quot;",
+            })[c],
+        );
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document
+            .querySelectorAll('[id$="-modal"],#detail-modal')
+            .forEach((x) => x.classList.add("hidden"));
+          toggleMobileMenu(false);
+        }
       });
-    });
-  }
-</script>
-</body>
+      window.addEventListener("DOMContentLoaded", init);
+    </script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch((error) => {
+            console.warn(
+              "CampusFinds service worker registration failed:",
+              error,
+            );
+          });
+        });
+      }
+    </script>
+  </body>
 </html>
